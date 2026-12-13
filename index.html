@@ -1,0 +1,939 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="课堂工具箱 · 大学生成长实验室 — 字帖、口算、点名、倒计时、转盘、分组、拼音、听写、座位表、成绩统计、噪音计与白板，教师课堂在线工具。">
+<link rel="icon" href="data:,">
+<title>课堂工具箱 · 大学生成长实验室</title>
+<style>
+:root{
+  --navy:#10294d; --navy2:#0b1e3a; --navy3:#1a3a68;
+  --paper:#f8f1de; --paper2:#fffaf0; --paper3:#f1e5c8;
+  --gold:#c49a3f; --gold2:#e3c478; --ink:#22304a; --muted:#6d7285;
+  --red:#c0453a; --green:#3d7a52; --line:#ddd0ae; --line2:#e8dcbc;
+  --shadow:0 1px 2px rgba(16,41,77,.08),0 8px 24px -12px rgba(16,41,77,.25);
+  --r:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;color:var(--ink);background:var(--navy2);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button,select,input:not([type=checkbox]):not([type=radio]){min-height:42px}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+/* ---------- header ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,var(--navy) 0%,var(--navy2) 100%);color:var(--paper);border-bottom:3px solid var(--gold)}
+.topbar-in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;min-height:48px}
+.mark{width:46px;height:46px;flex:none;border:2px solid var(--gold);border-radius:10px;display:grid;place-items:center;background:rgba(255,250,240,.06)}
+.mark svg{width:30px;height:30px}
+.brand small{display:block;font-size:11px;letter-spacing:.32em;color:var(--gold2)}
+.brand strong{display:block;font-size:22px;letter-spacing:.14em;line-height:1.15;font-family:"STKaiti","KaiTi","Noto Serif SC",serif}
+.top-actions{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 16px;border-radius:999px;border:1px solid rgba(227,196,120,.55);background:transparent;color:var(--paper);text-decoration:none;font-size:14px}
+.pill:hover{background:rgba(227,196,120,.16)}
+.pill.solid{background:var(--gold);border-color:var(--gold);color:#241a05;font-weight:700}
+.pill.solid:hover{background:var(--gold2)}
+.pill[hidden]{display:none}
+.user-chip{display:none;align-items:center;gap:8px;font-size:14px;color:var(--gold2)}
+.user-chip.on{display:inline-flex}
+/* ---------- layout / notebook ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:18px 14px 56px}
+.sheet{background:
+  linear-gradient(90deg,transparent 0 44px,rgba(192,69,58,.35) 44px 45px,transparent 45px),
+  repeating-linear-gradient(180deg,var(--paper2) 0 31px,var(--line2) 31px 32px);
+  border-radius:6px 18px 18px 6px;box-shadow:var(--shadow);padding:26px 26px 34px 64px;position:relative}
+.sheet::before{content:"";position:absolute;left:14px;top:0;bottom:0;width:16px;background:radial-gradient(circle at 8px 26px,var(--navy2) 5px,transparent 6px);background-size:16px 52px;background-repeat:repeat-y;opacity:.9}
+@media(max-width:640px){.sheet{padding:20px 14px 28px 40px;background:linear-gradient(90deg,transparent 0 30px,rgba(192,69,58,.35) 30px 31px,transparent 31px),repeating-linear-gradient(180deg,var(--paper2) 0 31px,var(--line2) 31px 32px)}.sheet::before{left:6px}}
+.hero h1{font-family:"STKaiti","KaiTi","Noto Serif SC",serif;font-size:clamp(30px,5.4vw,46px);margin:2px 0 4px;color:var(--navy);letter-spacing:.06em}
+.hero p{margin:0;color:#5b5a4e;font-size:15px;line-height:1.7;max-width:44em}
+.hero-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tag{font-size:12.5px;padding:5px 12px;border:1px dashed var(--gold);border-radius:999px;color:#7a5c14;background:rgba(227,196,120,.18)}
+/* tool cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px;margin-top:22px}
+@media(max-width:480px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}}
+.card{text-align:left;background:var(--paper2);border:1px solid var(--line);border-radius:var(--r);padding:16px 14px 14px;box-shadow:0 1px 0 rgba(16,41,77,.05);position:relative;transition:transform .15s,border-color .15s,box-shadow .15s;min-height:128px}
+@media(hover:hover){.card:hover{transform:translateY(-3px);border-color:var(--gold);box-shadow:var(--shadow)}}
+.card .no{position:absolute;top:10px;right:12px;font-size:11px;letter-spacing:.18em;color:var(--gold);font-weight:700}
+.stamp{width:44px;height:44px;border:2px solid var(--navy);border-radius:9px;display:grid;place-items:center;font-family:"STKaiti","KaiTi",serif;font-size:21px;color:var(--navy);background:var(--paper);transform:rotate(-3deg)}
+.card h3{margin:10px 0 3px;font-size:17px;color:var(--navy)}
+.card p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.55}
+/* ---------- tool panels ---------- */
+.panel{display:none;margin-top:6px}
+.panel.on{display:block}
+.panel-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.panel-head h2{font-family:"STKaiti","KaiTi","Noto Serif SC",serif;font-size:clamp(24px,4vw,32px);margin:0;color:var(--navy);letter-spacing:.05em}
+.panel-head .sub{color:var(--muted);font-size:13.5px;width:100%}
+.back{margin-left:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:9px 18px;border-radius:10px;border:1px solid var(--navy);background:var(--navy);color:var(--paper);font-size:15px;font-weight:600;text-decoration:none}
+.btn:hover{background:var(--navy3)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#241a05}
+.btn.gold:hover{background:var(--gold2)}
+.btn.ghost{background:transparent;color:var(--navy)}
+.btn.ghost:hover{background:var(--paper3)}
+.btn.danger{background:transparent;border-color:var(--red);color:var(--red)}
+.btn.sm{min-height:40px;padding:6px 14px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:14px 0;padding:14px;background:rgba(248,241,222,.75);border:1px solid var(--line);border-radius:var(--r)}
+.field{display:flex;flex-direction:column;gap:5px;font-size:13px;color:#5b5a4e;font-weight:600}
+.field.grow{flex:1 1 220px}
+input[type=text],input[type=number],input[type=email],input[type=password],select,textarea{border:1px solid #cbbd93;border-radius:9px;background:#fffdf6;padding:9px 12px;color:var(--ink);font-size:15px}
+textarea{line-height:1.65;resize:vertical;min-height:96px;width:100%}
+input[type=range]{accent-color:var(--gold);min-height:42px}
+.check{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:14px;color:var(--ink);cursor:pointer;padding:4px 2px}
+.check input{width:20px;height:20px;accent-color:var(--navy)}
+.stage{background:#fffdf6;border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-top:14px}
+.hint{font-size:13px;color:var(--muted);line-height:1.7}
+.result-big{font-family:"STKaiti","KaiTi",serif;text-align:center;color:var(--navy)}
+/* 字帖 */
+.zitie-sheet{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start}
+.cell{position:relative;border:1.6px solid #8a9a7b;background:#fff;flex:none}
+.cell svg{position:absolute;inset:0;width:100%;height:100%}
+.cell span{position:absolute;inset:0;display:grid;place-items:center;font-family:"STKaiti","KaiTi","Noto Serif SC",serif;color:#33415c;line-height:1}
+/* 口算 */
+.math-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 22px;font-size:19px;font-variant-numeric:tabular-nums}
+.math-grid div{padding:8px 2px;border-bottom:1px dotted var(--line)}
+.math-grid .ans{color:var(--red);font-weight:700}
+.sheet-title{text-align:center;font-family:"STKaiti","KaiTi",serif;font-size:22px;color:var(--navy);margin:0 0 4px}
+.sheet-info{text-align:center;color:var(--muted);font-size:13px;margin:0 0 16px}
+/* 点名 / 倒计时 */
+.big-display{font-size:clamp(52px,11vw,104px);padding:26px 8px;min-height:1.5em;display:grid;place-items:center;word-break:break-all}
+.timer-num{font-size:clamp(64px,15vw,140px);font-variant-numeric:tabular-nums;font-weight:800;color:var(--navy);text-align:center;line-height:1.1;letter-spacing:.02em}
+.timer-num.warn{color:var(--red)}
+.bar{height:14px;border-radius:999px;background:var(--paper3);overflow:hidden;margin:14px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:999px;transition:width .25s linear}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:42px;padding:8px 16px;border-radius:999px;border:1px solid var(--gold);background:var(--paper);color:#7a5c14;font-size:14.5px}
+.chip:hover{background:var(--paper3)}
+.history{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.history span{font-size:13px;background:var(--paper3);border-radius:999px;padding:4px 12px;color:#5b5a4e}
+/* 转盘 */
+.wheel-wrap{display:flex;gap:22px;flex-wrap:wrap;align-items:center;justify-content:center}
+.wheel-box{position:relative;width:min(360px,86vw);aspect-ratio:1}
+.wheel-box canvas{width:100%;height:100%;display:block}
+.wheel-pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:24px solid var(--red);z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+/* 分组 / 座位 */
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.group-card{border:1px solid var(--line);border-radius:var(--r);padding:14px;background:var(--paper)}
+.group-card h4{margin:0 0 8px;color:var(--navy);font-size:16px}
+.group-card ul{margin:0;padding-left:20px;line-height:1.9;font-size:15px}
+.seat-grid{display:grid;gap:8px}
+.seat{min-height:52px;border:1.5px solid #b7c3a5;border-radius:9px;background:#fbf7e8;display:grid;place-items:center;font-size:15px;padding:6px 4px;text-align:center;word-break:break-all}
+.seat.sel{border-color:var(--red);background:#fbe9e4;box-shadow:0 0 0 2px rgba(192,69,58,.3)}
+.podium{text-align:center;background:var(--navy);color:var(--gold2);border-radius:9px;padding:10px;letter-spacing:.5em;margin-bottom:14px;font-weight:700}
+/* 拼音 */
+.py-grid{display:flex;flex-wrap:wrap;gap:9px}
+.py-cell{min-width:62px;min-height:58px;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:#fffdf6;font-size:22px;color:var(--navy);font-family:Georgia,"Times New Roman",serif}
+.py-cell:hover{border-color:var(--gold);background:var(--paper)}
+.py-cell small{display:block;font-size:11px;color:var(--muted);font-family:inherit}
+.seg{display:inline-flex;border:1px solid var(--navy);border-radius:999px;overflow:hidden;flex-wrap:wrap}
+.seg button{min-height:44px;padding:8px 18px;border:0;background:transparent;color:var(--navy);font-size:15px}
+.seg button.on{background:var(--navy);color:var(--paper);font-weight:700}
+/* 听写 */
+.dict-word{font-size:clamp(40px,9vw,72px);text-align:center;font-weight:800;color:var(--navy);padding:18px 6px 4px;word-break:break-all}
+.dict-mean{text-align:center;font-size:19px;color:#5b5a4e;min-height:1.6em}
+.dict-mean.blur{filter:blur(9px);user-select:none}
+/* 成绩 */
+.stat-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}
+.stat-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:14px;text-align:center}
+.stat-card b{display:block;font-size:28px;color:var(--navy);font-variant-numeric:tabular-nums}
+.stat-card span{font-size:13px;color:var(--muted)}
+.dist-row{display:grid;grid-template-columns:86px 1fr 52px;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+.dist-row .bar{margin:0;height:16px}
+table.rank{width:100%;border-collapse:collapse;font-size:15px}
+table.rank th,table.rank td{padding:9px 10px;border-bottom:1px solid var(--line2);text-align:left}
+table.rank th{color:var(--navy)}
+/* 噪音计 */
+.noise-num{font-size:clamp(58px,13vw,110px);font-weight:800;text-align:center;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1.1}
+.noise-state{text-align:center;font-size:19px;font-weight:700;min-height:1.6em}
+.meter{height:26px;border-radius:999px;background:linear-gradient(90deg,#7fb069 0 45%,#e3c478 45% 70%,#c0453a 70% 100%);position:relative;margin:16px 0 6px}
+.meter i{position:absolute;top:-5px;bottom:-5px;width:5px;background:var(--navy);border-radius:3px;transition:left .12s}
+#noiseSpark{width:100%;height:90px;display:block;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+/* 白板 */
+.board-wrap{position:relative;border:2px solid var(--navy);border-radius:12px;overflow:hidden;background:#fff}
+#board{display:block;width:100%;height:min(62vh,560px);touch-action:none;cursor:crosshair}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.swatch{width:42px;height:42px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line);padding:0}
+.swatch.on{box-shadow:0 0 0 3px var(--gold)}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(11,30,58,.62);z-index:100;display:none;place-items:center;padding:16px}
+.overlay.on{display:grid}
+.modal{background:var(--paper2);border-radius:18px;max-width:430px;width:100%;max-height:92vh;overflow:auto;padding:26px 24px;box-shadow:var(--shadow);border-top:5px solid var(--gold)}
+.modal h2{margin:0 0 4px;color:var(--navy);font-family:"STKaiti","KaiTi",serif;font-size:25px}
+.modal .field{margin-top:12px}
+.modal input{width:100%}
+.msg{font-size:13.5px;line-height:1.65;border-radius:9px;padding:10px 12px;margin-top:12px;display:none}
+.msg.on{display:block}
+.msg.err{background:#fbe9e4;color:#8c2f26}
+.msg.ok{background:#e6f0e4;color:#2c5a3c}
+.modal-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.modal-actions .btn{flex:1}
+.link-btn{background:none;border:0;color:var(--navy);text-decoration:underline;min-height:42px;padding:6px 4px;font-size:14px}
+footer{color:#9db1cf;text-align:center;font-size:13px;padding:8px 16px 30px;line-height:1.9}
+footer a{color:var(--gold2)}
+@media print{
+  body{background:#fff;padding:0}
+  body *{visibility:hidden}
+  .print-target,.print-target *{visibility:visible}
+  .print-target{position:absolute;inset:0;margin:0;border:0;border-radius:0;box-shadow:none;padding:10mm}
+  .no-print{display:none!important}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#" id="brandHome" aria-label="课堂工具箱首页">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M24 40V24" stroke="#e3c478" stroke-width="3" stroke-linecap="round"/><path d="M24 24C24 15 17 10 8 10c0 9 6 14 16 14Z" fill="#7fb069"/><path d="M24 20c0-8 6-13 15-13 0 8-5 13-15 13Z" fill="#c49a3f"/><path d="M10 42h28" stroke="#f8f1de" stroke-width="3" stroke-linecap="round"/></svg></span>
+      <span><small>大学生成长实验室</small><strong>课堂工具箱</strong></span>
+    </a>
+    <div class="top-actions">
+      <span class="user-chip" id="userChip"></span>
+      <button class="pill" id="pwdBtn" type="button" hidden>设置密码</button>
+      <button class="pill solid" id="authBtn" type="button">登录</button>
+      <a class="pill" href="https://dxsczsys.com/">← 回主站</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="sheet">
+  <!-- ======= HOME ======= -->
+  <section id="home">
+    <div class="hero">
+      <h1>课堂工具箱</h1>
+      <p>老师上课要用的小工具，一页全齐：生成字帖与口算卷、随机点名、倒计时、抽奖、分组、拼音、听写、排座位、算成绩、测噪音、写白板。点开就能用，不用安装。</p>
+      <div class="hero-meta">
+        <span class="tag">edu.dxsczsys.com</span><span class="tag">12 件工具</span><span class="tag">可打印</span><span class="tag">投屏友好</span><span class="tag">与主站统一登录</span>
+      </div>
+    </div>
+    <div class="grid" id="toolGrid"></div>
+    <p class="hint" style="margin-top:20px">小提示：名单类工具（点名、分组、座位表）把全班姓名粘贴进去即可，一行一个，或用空格、逗号分隔。打印类工具生成后点「打印」，在打印窗口里选 A4 即可。</p>
+  </section>
+  <!-- 1 字帖 -->
+  <section class="panel" id="panel-zitie">
+    <div class="panel-head"><span class="stamp">字</span><h2>字帖生成</h2><button class="btn ghost sm back" data-back type="button">← 全部工具</button>
+    <p class="sub">输入要练的字或词语，生成田字格 / 米字格描红字帖，打印出来给学生写。</p></div>
+    <div class="controls">
+      <label class="field grow">练习内容（汉字，可带标点会被忽略）<input type="text" id="ztText" value="春眠不觉晓处处闻啼鸟" maxlength="120"></label>
+      <label class="field">格子<select id="ztGrid"><option value="tian">田字格</option><option value="mi">米字格</option><option value="fang">方格</option></select></label>
+      <label class="field">每字描红遍数<select id="ztTrace"><option value="1">描 1 遍</option><option value="2" selected>描 2 遍</option><option value="3">描 3 遍</option><option value="0">只描首字</option></select></label>
+      <label class="field">每字空格数<select id="ztBlank"><option value="2">2 格</option><option value="4" selected>4 格</option><option value="6">6 格</option><option value="8">8 格</option></select></label>
+      <label class="field">格子大小<input type="range" id="ztSize" min="44" max="96" value="64"></label>
+      <button class="btn gold" id="ztPrint" type="button">打印字帖</button>
+    </div>
+    <div class="stage" id="ztStage">
+      <p class="sheet-title">描 红 字 帖</p>
+      <p class="sheet-info">班级：__________　姓名：__________　日期：__________</p>
+      <div class="zitie-sheet" id="ztSheet"></div>
+    </div>
+    <p class="hint">浅色字是描红，深色第一格是范字；后面的空格自己写。格子大小调大适合低年级，调小一页能放更多字。</p>
+  </section>
+
+  <!-- 2 口算 -->
+  <section class="panel" id="panel-kousuan">
+    <div class="panel-head"><span class="stamp">算</span><h2>口算练习生成</h2><button class="btn ghost sm back" data-back type="button">← 全部工具</button>
+    <p class="sub">选年级和题量，一键出卷；答案可显示核对，打印时可选择带不带答案。</p></div>
+    <div class="controls">
+      <label class="field">年级<select id="ksGrade"><option value="1">一年级</option><option value="2" selected>二年级</option><option value="3">三年级</option><option value="4">四年级</option><option value="5">五年级</option><option value="6">六年级</option></select></label>
+      <label class="field">难度<select id="ksLevel"><option value="easy">基础</option><option value="mid" selected>适中</option><option value="hard">挑战</option></select></label>
+      <label class="field">题量<select id="ksCount"><option>20</option><option selected>30</option><option>50</option><option>100</option></select></label>
+      <label class="check"><input type="checkbox" id="ksAns"> 显示答案</label>
+      <button class="btn" id="ksGen" type="button">换一套题</button>
+      <button class="btn gold" id="ksPrint" type="button">打印练习</button>
+    </div>
+    <div class="stage" id="ksStage">
+      <p class="sheet-title" id="ksTitle">口算练习</p>
+      <p class="sheet-info">班级：__________　姓名：__________　用时：______　得分：______</p>
+      <div class="math-grid" id="ksGrid"></div>
+    </div>
+    <p class="hint" id="ksHint"></p>
+  </section>
+
+  <!-- 3 点名 -->
+  <section class="panel" id="panel-dianming">
+    <div class="panel-head"><span class="stamp">名</span><h2>随机点名</h2><button class="btn ghost sm back" data-back type="button">← 全部工具</button>
+    <p class="sub">粘贴全班名单，点开始滚动，停下就是被点到的同学。</p></div>
+    <div class="controls">
+      <label class="field grow">学生名单（一行一个，或空格 / 逗号分隔）<textarea id="dmNames" rows="4">小明 小红 小刚 小丽 小强 小芳 小军 小敏 小磊 小雪 小鹏 小婷 小超 小玉 小杰 小倩</textarea></label>
+    </div>
+    <div class="stage">
+      <div class="result-big big-display" id="dmDisplay">准备点名</div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="btn gold" id="dmBtn" type="button" style="font-size:18px;padding:12px 36px">开始点名</button>
+        <label class="check"><input type="checkbox" id="dmNoRepeat" checked> 点过的不再重复</label>
+        <button class="btn ghost" id="dmReset" type="button">重置已点</button>
+      </div>
+      <p class="hint" id="dmInfo" style="text-align:center"></p>
+      <div class="history" id="dmHistory"></div>
+    </div>
+  </section>
+
+  <!-- 4 倒计时 -->
+  <section class="panel" id="panel-daojishi">
+    <div class="panel-head"><span class="stamp">时</span><h2>倒计时</h2><button class="btn ghost sm back" data-back type="button">← 全部工具</button>
+    <p class="sub">限时答题、小组讨论、课间休息——大字投屏，全班都看得见。</p></div>
+    <div class="controls">
+      <div class="field">快捷时长<div class="chips" id="timerChips"></div></div>
+      <label class="field">分<input type="number" id="tmMin" min="0" max="180" value="5" style="width:84px"></label>
+      <label class="field">秒<input type="number" id="tmSec" min="0" max="59" value="0" style="width:84px"></label>
+      <button class="btn ghost" id="tmSet" type="button">设为此时长</button>
+    </div>
+    <div class="stage">
+      <div class="timer-num" id="tmDisplay">05:00</div>
+      <div class="bar"><i id="tmBar" style="width:100%"></i></div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="btn gold" id="tmToggle" type="button" style="font-size:18px;padding:12px 36px">开始</button>
+        <button class="btn ghost" id="tmReset" type="button">重置</button>
+        <button class="btn ghost" id="tmPlus" type="button">+1 分钟</button>
+      </div>
+      <p class="hint" id="tmMsg" style="text-align:center"></p>
+    </div>
+  </section>
+
+  <!-- 5 转盘 -->
+  <section class="panel" id="panel-zhuanpan">
+    <div class="panel-head"><span class="stamp">奖</span><h2>抽奖转盘</h2><button class="btn ghost sm back" data-back type="button">← 全部工具</button>
+    <p class="sub">奖品、题目、值日任务都能上盘；抽中后可把该项移出转盘。</p></div>
+    <div class="controls">
+      <label class="field grow">转盘内容（一行一项）<textarea id="zpItems" rows="4">免作业一次
+小贴纸一张
+当小老师
+选座位一天
+表扬信一封
+再来一次
+小零食一份
+优先发言权</textarea></label>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="btn ghost" id="zpApply" type="button">更新转盘</button>
+        <label class="check"><input type="checkbox" id="zpRemove"> 抽中后移出</label>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="wheel-wrap">
+        <div class="wheel-box"><div class="wheel-pointer"></div><canvas id="wheel" width="720" height="720" aria-label="抽奖转盘"></canvas></div>
+        <div style="text-align:center;min-width:200px">
+          <div class="result-big" id="zpResult" style="font-size:34px;min-height:1.5em">转起来！</div>
+          <button class="btn gold" id="zpSpin" type="button" style="font-size:18px;padding:12px 40px;margin-top:10px">开始抽奖</button>
+          <div class="history" id="zpHistory" style="justify-content:center"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 分组 -->
+  <section class="panel" id="panel-fenzu">
+    <div class="panel-head"><span class="stamp">组</span><h2>分组工具</h2><button class="btn ghost sm back" data-back type="button">← 全部工具</button>
+    <p class="sub">粘贴名单，选分几组或每组几人，随机打散、人数尽量均衡。</p></div>
+    <div class="controls">
+      <label class="field grow">学生名单<textarea id="fzNames" rows="4">小明 小红 小刚 小丽 小强 小芳 小军 小敏 小磊 小雪 小鹏 小婷 小超 小玉 小杰 小倩 小宇 小欣 小航 小璐</textarea></label>
+      <label class="field">方式<select id="fzMode"><option value="groups">分成几组</option><option value="size">每组几人</option></select></label>
+      <label class="field">数量<input type="number" id="fzNum" min="2" max="30" value="4" style="width:84px"></label>
+      <button class="btn" id="fzGen" type="button">随机分组</button>
+      <button class="btn ghost" id="fzCopy" type="button">复制结果</button>
+    </div>
+    <div class="stage"><div class="groups" id="fzResult"><p class="hint">点「随机分组」生成。</p></div>
+    <p class="hint" id="fzMsg"></p></div>
+  </section>
+  <!-- 7 拼音 -->
+  <section class="panel" id="panel-pinyin">
+    <div class="panel-head"><span class="stamp">拼</span><h2>拼音练习</h2><button class="btn ghost sm back" data-back type="button">← 全部工具</button>
+    <p class="sub">点任意拼音听发音；「随机抽读」适合课堂开火车认读。</p></div>
+    <div class="controls">
+      <div class="seg" id="pySeg" role="tablist">
+        <button type="button" data-py="shengmu" class="on">声母</button>
+        <button type="button" data-py="yunmu">韵母</button>
+        <button type="button" data-py="zhengti">整体认读</button>
+        <button type="button" data-py="sisheng">四声练习</button>
+      </div>
+      <button class="btn gold" id="pyRandom" type="button">随机抽读</button>
+      <span class="result-big" id="pyPick" style="font-size:30px;min-width:90px;text-align:center"></span>
+    </div>
+    <div class="stage"><div class="py-grid" id="pyGrid"></div>
+    <p class="hint">发音用设备自带语音朗读；如果没声音，检查设备音量与浏览器语音权限。四声练习点一组，依次读一声到四声。</p></div>
+  </section>
+
+  <!-- 8 听写 -->
+  <section class="panel" id="panel-tingxie">
+    <div class="panel-head"><span class="stamp">听</span><h2>英语听写</h2><button class="btn ghost sm back" data-back type="button">← 全部工具</button>
+    <p class="sub">粘贴单词表（一行一个，可写「单词 中文意思」），逐个朗读，学生听写。</p></div>
+    <div class="controls">
+      <label class="field grow">单词表<textarea id="txWords" rows="4">apple 苹果
+banana 香蕉
+teacher 老师
+school 学校
+friend 朋友
+morning 早晨
+water 水
+happy 快乐的</textarea></label>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <label class="check"><input type="checkbox" id="txShuffle"> 打乱顺序</label>
+        <label class="check"><input type="checkbox" id="txHide" checked> 朗读时遮住单词</label>
+        <button class="btn ghost" id="txLoad" type="button">载入单词表</button>
+      </div>
+    </div>
+    <div class="stage">
+      <p class="hint" id="txProgress" style="text-align:center"></p>
+      <div class="dict-word" id="txWord">—</div>
+      <div class="dict-mean" id="txMean"></div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px">
+        <button class="btn ghost" id="txPrev" type="button">上一个</button>
+        <button class="btn gold" id="txSpeak" type="button" style="font-size:17px;padding:11px 30px">朗读这个词</button>
+        <button class="btn ghost" id="txShow" type="button">显示 / 遮住</button>
+        <button class="btn" id="txNext" type="button">下一个</button>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px">
+        <label class="field">自动连读间隔（秒）<input type="number" id="txGap" min="3" max="30" value="6" style="width:84px"></label>
+        <button class="btn ghost" id="txAuto" type="button">开始自动连读</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 座位表 -->
+  <section class="panel" id="panel-zuowei">
+    <div class="panel-head"><span class="stamp">座</span><h2>座位表</h2><button class="btn ghost sm back" data-back type="button">← 全部工具</button>
+    <p class="sub">按名单顺序排座或随机排；点两个座位即可互换，排好打印贴墙上。</p></div>
+    <div class="controls">
+      <label class="field grow">学生名单<textarea id="zwNames" rows="3">小明 小红 小刚 小丽 小强 小芳 小军 小敏 小磊 小雪 小鹏 小婷 小超 小玉 小杰 小倩 小宇 小欣 小航 小璐 小博 小涵 小睿 小彤</textarea></label>
+      <label class="field">列数<input type="number" id="zwCols" min="2" max="10" value="6" style="width:76px"></label>
+      <button class="btn" id="zwOrder" type="button">按顺序排</button>
+      <button class="btn ghost" id="zwShuffle" type="button">随机排</button>
+      <button class="btn gold" id="zwPrint" type="button">打印座位表</button>
+    </div>
+    <div class="stage" id="zwStage">
+      <p class="sheet-title">座 位 表</p>
+      <div class="podium">讲 台</div>
+      <div class="seat-grid" id="zwGrid"></div>
+    </div>
+    <p class="hint">换座：先点一个座位（变红），再点另一个座位，两人互换。名单不够时留空位，多出的名单会提示。</p>
+  </section>
+
+  <!-- 10 成绩 -->
+  <section class="panel" id="panel-chengji">
+    <div class="panel-head"><span class="stamp">绩</span><h2>成绩统计</h2><button class="btn ghost sm back" data-back type="button">← 全部工具</button>
+    <p class="sub">粘贴成绩（一行「姓名 分数」，或只粘分数），立刻算平均分、及格率与分数段。</p></div>
+    <div class="controls">
+      <label class="field grow">成绩名单<textarea id="cjData" rows="5">小明 92
+小红 88
+小刚 76
+小丽 95
+小强 64
+小芳 81
+小军 58
+小敏 90
+小磊 73
+小雪 85</textarea></label>
+      <label class="field">满分<input type="number" id="cjFull" min="10" max="1000" value="100" style="width:84px"></label>
+      <button class="btn" id="cjCalc" type="button">开始统计</button>
+    </div>
+    <div class="stage" id="cjResult"><p class="hint">点「开始统计」查看结果。</p></div>
+  </section>
+
+  <!-- 11 噪音计 -->
+  <section class="panel" id="panel-zaoyin">
+    <div class="panel-head"><span class="stamp">声</span><h2>课堂噪音计</h2><button class="btn ghost sm back" data-back type="button">← 全部工具</button>
+    <p class="sub">用麦克风测教室音量，投屏让学生自己把声音降下来。数值是相对估算，看趋势即可。</p></div>
+    <div class="controls">
+      <label class="field grow">安静目标（分贝估算）<input type="range" id="zyTarget" min="40" max="85" value="60"></label>
+      <span class="hint" id="zyTargetVal">目标 ≤ 60</span>
+      <button class="btn gold" id="zyToggle" type="button">开启麦克风</button>
+    </div>
+    <div class="stage">
+      <div class="noise-num"><span id="zyNum">--</span><small style="font-size:22px;color:var(--muted)"> dB 估算</small></div>
+      <div class="noise-state" id="zyState">尚未开启</div>
+      <div class="meter"><i id="zyNeedle" style="left:0%"></i></div>
+      <div style="display:flex;justify-content:space-between" class="hint"><span>安静</span><span>适中</span><span>太吵</span></div>
+      <canvas id="noiseSpark" width="900" height="180" style="margin-top:14px" aria-label="音量走势"></canvas>
+      <p class="hint">需要允许浏览器使用麦克风；声音只在本机分析，不上传、不录音。保持安静达标时会有提示，可以给全班记一分。</p>
+    </div>
+  </section>
+
+  <!-- 12 白板 -->
+  <section class="panel" id="panel-baiban">
+    <div class="panel-head"><span class="stamp">板</span><h2>白板</h2><button class="btn ghost sm back" data-back type="button">← 全部工具</button>
+    <p class="sub">投屏书写、圈画讲解；支持触摸笔与鼠标，可撤销、保存成图片。</p></div>
+    <div class="controls">
+      <div class="field">笔色<div class="swatches" id="bbColors"></div></div>
+      <label class="field">粗细<input type="range" id="bbWidth" min="2" max="24" value="5"></label>
+      <button class="btn ghost" id="bbEraser" type="button">橡皮擦</button>
+      <button class="btn ghost" id="bbUndo" type="button">撤销一笔</button>
+      <label class="check"><input type="checkbox" id="bbGridBg"> 方格背景</label>
+      <button class="btn danger" id="bbClear" type="button">清空</button>
+      <button class="btn gold" id="bbSave" type="button">保存图片</button>
+    </div>
+    <div class="board-wrap"><canvas id="board" aria-label="白板画布"></canvas></div>
+    <p class="hint">保存的图片会下载到设备；清空前记得先保存需要的板书。</p>
+  </section>
+</div>
+</div>
+<footer>课堂工具箱 · 大学生成长实验室<br><a href="https://dxsczsys.com/">dxsczsys.com</a> · edu.dxsczsys.com</footer>
+<div class="overlay" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="modal">
+    <h2 id="authTitle">统一登录</h2>
+    <p class="hint">大学生成长实验室全站一个账号：主站、工具箱、学习站、娱乐实验台、快闪与课堂工具箱通用，登录一次各子站免登。</p>
+    <div id="authForm">
+      <label class="field">邮箱<input type="email" id="authEmail" autocomplete="email" placeholder="you@example.com"></label>
+      <label class="field">密码<input type="password" id="authPwd" autocomplete="current-password" placeholder="至少 6 位"></label>
+      <div class="msg" id="authMsg"></div>
+      <div class="modal-actions">
+        <button class="btn" id="loginBtn" type="button">登录</button>
+        <button class="btn ghost" id="registerBtn" type="button">注册新账号</button>
+      </div>
+      <button class="link-btn" id="forgotBtn" type="button">忘记密码？发重置邮件</button>
+    </div>
+    <div id="pwdForm" hidden>
+      <p class="hint" id="pwdHint">为保障账号安全，设置 / 修改密码前需要先邮箱验证：点下方按钮，我们会发一封验证邮件到你的邮箱，点开邮件里的链接回到本站后，才能输入新密码。</p>
+      <div class="msg" id="pwdMsg"></div>
+      <div class="modal-actions"><button class="btn gold" id="sendVerifyBtn" type="button">发送验证邮件</button></div>
+      <label class="field">新密码（邮箱验证后可用）<input type="password" id="newPwd" autocomplete="new-password" placeholder="至少 6 位" disabled></label>
+      <label class="field">再输一次新密码<input type="password" id="newPwd2" autocomplete="new-password" disabled></label>
+      <div class="modal-actions"><button class="btn" id="savePwdBtn" type="button" disabled>保存新密码</button></div>
+    </div>
+    <div class="modal-actions"><button class="btn ghost" id="authClose" type="button">关闭</button></div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" integrity="sha384-2zrRDgDHSYB/GN3nFW3fsZXoxEhKIr3N2h63Tc6DEOB9JJdFIu8xMJT2Cph/gBil" crossorigin="anonymous"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const parseNames=t=>t.split(/[\n,，、;；\t ]+/).map(s=>s.trim()).filter(Boolean);
+const TOOLS=[
+ ["zitie","字","字帖生成","田字格 / 米字格描红，可打印"],
+ ["kousuan","算","口算练习","按年级出题，附答案可打印"],
+ ["dianming","名","随机点名","滚动抽人，不重复可控"],
+ ["daojishi","时","倒计时","大字投屏，到点提醒"],
+ ["zhuanpan","奖","抽奖转盘","奖品名单上盘，公平抽取"],
+ ["fenzu","组","分组工具","一键随机分小组"],
+ ["pinyin","拼","拼音练习","声母韵母点读与抽读"],
+ ["tingxie","听","英语听写","单词朗读，逐个听写"],
+ ["zuowei","座","座位表","排座、换座、打印"],
+ ["chengji","绩","成绩统计","平均分与分数段分布"],
+ ["zaoyin","声","课堂噪音计","麦克风测音量，管纪律"],
+ ["baiban","板","白板","投屏书写，保存图片"]];
+$("#toolGrid").innerHTML=TOOLS.map((t,i)=>`<button class="card" type="button" data-tool="${t[0]}"><span class="no">No.${String(i+1).padStart(2,"0")}</span><span class="stamp">${t[1]}</span><h3>${t[2]}</h3><p>${t[3]}</p></button>`).join("");
+function openTool(id){
+  $("#home").style.display=id?"none":"";
+  $$(".panel").forEach(p=>p.classList.toggle("on",p.id==="panel-"+id));
+  if(location.hash!=="#"+(id||"")) history.replaceState(null,"",id?"#"+id:location.pathname);
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(id==="baiban") initBoard();
+}
+$("#toolGrid").addEventListener("click",e=>{const b=e.target.closest("[data-tool]");if(b)openTool(b.dataset.tool)});
+document.addEventListener("click",e=>{if(e.target.closest("[data-back]"))openTool("")});
+$("#brandHome").addEventListener("click",e=>{e.preventDefault();openTool("")});
+function printArea(id){const el=document.getElementById(id);el.classList.add("print-target");const done=()=>{el.classList.remove("print-target");window.removeEventListener("afterprint",done)};window.addEventListener("afterprint",done);setTimeout(()=>window.print(),60);setTimeout(done,4000)}
+let audioCtx=null;
+function beep(freq,dur,delay){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const t=audioCtx.currentTime+(delay||0);const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq;o.type="sine";g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(audioCtx.destination);o.start(t);o.stop(t+dur)}catch(e){}}
+function speak(text,lang,rate){try{const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=rate||.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+/* ===== 统一登录（Supabase，跨子域名 cookie） ===== */
+const SB_URL="https://fhbbrhetptutemajtdxx.supabase.co";
+const SB_KEY="sb_publishable_r9FZ7vBBRMABHw7zjDdjew_8XXw71d6";
+const onLabDomain=/(^|\.)dxsczsys\.com$/.test(location.hostname);
+const cookieStorage={
+  getItem(k){let out="",i=0;while(true){const name=i?k+"."+i:k;const m=document.cookie.match(new RegExp("(?:^|; )"+name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"=([^;]*)"));if(!m)break;out+=decodeURIComponent(m[1]);i++;if(i>20)break}return out||null},
+  setItem(k,v){this.removeItem(k);const dom=onLabDomain?"; domain=.dxsczsys.com":"";const chunks=[];for(let i=0;i<v.length;i+=2800)chunks.push(v.slice(i,i+2800));chunks.forEach((c,i)=>{document.cookie=(i?k+"."+i:k)+"="+encodeURIComponent(c)+"; path=/; max-age="+(60*60*24*30)+"; SameSite=Lax"+dom+(location.protocol==="https:"?"; Secure":"")})},
+  removeItem(k){const dom=onLabDomain?"; domain=.dxsczsys.com":"";for(let i=0;i<21;i++)document.cookie=(i?k+"."+i:k)+"=; path=/; max-age=0; SameSite=Lax"+dom}
+};
+let sb=null,currentUser=null,pwdVerified=false;
+try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{storage:cookieStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){}
+function authMsg(el,text,ok){el.textContent=text;el.className="msg on "+(ok?"ok":"err")}
+function renderAuth(){
+  const chip=$("#userChip"),btn=$("#authBtn"),pwd=$("#pwdBtn");
+  if(currentUser){chip.textContent="已登录："+(currentUser.email||"");chip.classList.add("on");btn.textContent="退出登录";pwd.hidden=false}
+  else{chip.classList.remove("on");btn.textContent="登录";pwd.hidden=true}
+}
+function openAuth(showPwd){
+  $("#authOverlay").classList.add("on");
+  $("#authForm").hidden=!!showPwd;$("#pwdForm").hidden=!showPwd;
+  $("#authTitle").textContent=showPwd?"设置密码":"统一登录";
+}
+$("#authClose").onclick=()=>$("#authOverlay").classList.remove("on");
+$("#authOverlay").addEventListener("click",e=>{if(e.target.id==="authOverlay")e.target.classList.remove("on")});
+$("#authBtn").onclick=async()=>{if(currentUser&&sb){await sb.auth.signOut();currentUser=null;renderAuth()}else openAuth(false)};
+$("#pwdBtn").onclick=()=>openAuth(true);
+async function creds(){const email=$("#authEmail").value.trim(),password=$("#authPwd").value;if(!email||!password){authMsg($("#authMsg"),"请填写邮箱和密码。");return null}return{email,password}}
+$("#loginBtn").onclick=async()=>{if(!sb)return authMsg($("#authMsg"),"登录服务暂时不可用，请稍后再试。");const c=await creds();if(!c)return;const{data,error}=await sb.auth.signInWithPassword(c);if(error)return authMsg($("#authMsg"),"登录失败："+error.message);currentUser=data.user;renderAuth();authMsg($("#authMsg"),"登录成功，欢迎回来。",true);setTimeout(()=>$("#authOverlay").classList.remove("on"),700)};
+$("#registerBtn").onclick=async()=>{if(!sb)return authMsg($("#authMsg"),"登录服务暂时不可用，请稍后再试。");const c=await creds();if(!c)return;if(c.password.length<6)return authMsg($("#authMsg"),"密码至少 6 位。");const{data,error}=await sb.auth.signUp({email:c.email,password:c.password,options:{emailRedirectTo:"https://edu.dxsczsys.com/"}});if(error)return authMsg($("#authMsg"),"注册失败："+error.message);if(data.user&&data.session){currentUser=data.user;renderAuth();authMsg($("#authMsg"),"注册并登录成功。",true)}else authMsg($("#authMsg"),"注册成功，请到邮箱点验证链接后再登录。",true)};
+$("#forgotBtn").onclick=async()=>{if(!sb)return;const email=$("#authEmail").value.trim();if(!email)return authMsg($("#authMsg"),"先填邮箱，再点忘记密码。");const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:"https://edu.dxsczsys.com/"});authMsg($("#authMsg"),error?"发送失败："+error.message:"重置邮件已发，请到邮箱点链接回来设置新密码。",!error)};
+$("#sendVerifyBtn").onclick=async()=>{if(!sb||!currentUser)return authMsg($("#pwdMsg"),"请先登录。");const{error}=await sb.auth.resetPasswordForEmail(currentUser.email,{redirectTo:"https://edu.dxsczsys.com/"});authMsg($("#pwdMsg"),error?"发送失败："+error.message:"验证邮件已发到 "+currentUser.email+"，点开邮件里的链接回到本站，即可输入新密码。",!error)};
+$("#savePwdBtn").onclick=async()=>{if(!pwdVerified)return authMsg($("#pwdMsg"),"还没完成邮箱验证，不能改密码。先点上方发送验证邮件。");const p1=$("#newPwd").value,p2=$("#newPwd2").value;if(p1.length<6)return authMsg($("#pwdMsg"),"新密码至少 6 位。");if(p1!==p2)return authMsg($("#pwdMsg"),"两次输入不一致。");const{error}=await sb.auth.updateUser({password:p1});if(error)return authMsg($("#pwdMsg"),"保存失败："+error.message);pwdVerified=false;$("#newPwd").disabled=$("#newPwd2").disabled=$("#savePwdBtn").disabled=true;authMsg($("#pwdMsg"),"新密码已保存，下次用新密码登录。",true)};
+function enablePwdForm(){pwdVerified=true;$("#newPwd").disabled=$("#newPwd2").disabled=$("#savePwdBtn").disabled=false;openAuth(true);authMsg($("#pwdMsg"),"邮箱验证通过，现在可以输入新密码了。",true)}
+if(sb){
+  sb.auth.onAuthStateChange((event,session)=>{currentUser=session?session.user:null;renderAuth();if(event==="PASSWORD_RECOVERY")enablePwdForm()});
+  sb.auth.getSession().then(({data})=>{currentUser=data.session?data.session.user:null;renderAuth();
+    if(/type=recovery/.test(location.hash))enablePwdForm();
+    /* page_view 记录（target_id=edu），失败静默 */
+    const payload={target_id:"edu",path:location.pathname,user_id:currentUser?currentUser.id:null};
+    sb.from("page_views").insert(payload).then(r=>{if(r.error)sb.from("page_view").insert(payload).then(()=>{},()=>{})},()=>{});
+  });
+}
+/* ===== 1 字帖 ===== */
+function cellSVG(type){const dash='stroke="#c9a0a0" stroke-width="1" stroke-dasharray="4 4"';
+  if(type==="fang")return"";
+  let lines=`<line x1="50" y1="0" x2="50" y2="100" ${dash}/><line x1="0" y1="50" x2="100" y2="50" ${dash}/>`;
+  if(type==="mi")lines+=`<line x1="0" y1="0" x2="100" y2="100" ${dash}/><line x1="100" y1="0" x2="0" y2="100" ${dash}/>`;
+  return`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>`}
+function renderZitie(){
+  const chars=[...$("#ztText").value].filter(c=>/[\u3400-\u9fff]/.test(c));
+  const size=+$("#ztSize").value,trace=+$("#ztTrace").value,blank=+$("#ztBlank").value,type=$("#ztGrid").value;
+  const cell=(ch,op)=>`<div class="cell" style="width:${size}px;height:${size}px">${cellSVG(type)}${ch?`<span style="font-size:${size*.78}px;opacity:${op}">${esc(ch)}</span>`:""}</div>`;
+  $("#ztSheet").innerHTML=chars.length?chars.map(ch=>{
+    let h=cell(ch,1);
+    const traces=trace===0?0:trace;
+    for(let i=0;i<traces;i++)h+=cell(ch,.28);
+    for(let i=0;i<blank;i++)h+=cell("",0);
+    return h}).join(""):'<p class="hint">先在上方输入汉字。</p>';
+}
+["ztText","ztGrid","ztTrace","ztBlank","ztSize"].forEach(id=>$("#"+id).addEventListener("input",renderZitie));
+$("#ztPrint").onclick=()=>printArea("ztStage");renderZitie();
+/* ===== 2 口算 ===== */
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function mathQ(grade,level){
+  const m=level==="easy"?.6:level==="hard"?1.5:1;
+  const R=n=>Math.max(2,Math.round(n*m));
+  let a,b,op,ans;
+  const ops=grade<=2?["+","-"]:grade===3?["+","-","×","÷"]:["+","-","×","÷","×","÷"];
+  op=ops[ri(0,ops.length-1)];
+  if(grade===1){a=ri(2,R(20));b=ri(1,R(20));if(op==="-"&&b>a)[a,b]=[b,a]}
+  else if(grade===2){if(op==="×"||op==="÷"){a=ri(2,9);b=ri(2,9);if(op==="÷"){ans=a;a=a*b;return{q:`${a} ÷ ${b} =`,ans}}}else{a=ri(11,R(99));b=ri(11,R(99));if(op==="-"&&b>a)[a,b]=[b,a]}}
+  else if(grade===3){if(op==="×"){a=ri(11,R(99));b=ri(2,9)}else if(op==="÷"){b=ri(2,9);ans=ri(11,R(99));a=b*ans;return{q:`${a} ÷ ${b} =`,ans}}else{a=ri(101,R(999));b=ri(101,R(999));if(op==="-"&&b>a)[a,b]=[b,a]}}
+  else if(grade===4){if(op==="×"){a=ri(11,R(199));b=ri(11,29)}else if(op==="÷"){b=ri(11,29);ans=ri(11,R(99));a=b*ans;return{q:`${a} ÷ ${b} =`,ans}}else{a=ri(1001,R(9999));b=ri(101,R(9999));if(op==="-"&&b>a)[a,b]=[b,a]}}
+  else{ /* 5-6 年级：小数与分数混合 */
+    const kind=ri(0,2);
+    if(kind===0){a=(ri(11,R(999))/10);b=(ri(11,R(999))/10);if(op==="-"&&b>a)[a,b]=[b,a];ans=Math.round((op==="+"?a+b:op==="-"?a-b:op==="×"?a*b:a/b)*100)/100;return{q:`${a} ${op} ${b} =`,ans}}
+    if(kind===1&&grade===6){const d=ri(2,9),n1=ri(1,d-1||1),n2=ri(1,d-1||1);const s=op==="-"?Math.abs(n1-n2):n1+n2;return{q:`${n1}/${d} ${op==="-"?"-":"+"} ${n2}/${d} =`,ans:`${s}/${d}`}}
+    a=ri(11,R(299));b=ri(11,49);if(op==="÷"){ans=a;a=a*b;return{q:`${a} ÷ ${b} =`,ans}}if(op==="-"&&b>a)[a,b]=[b,a];
+  }
+  ans=op==="+"?a+b:op==="-"?a-b:op==="×"?a*b:Math.round(a/b*100)/100;
+  return{q:`${a} ${op} ${b} =`,ans};
+}
+let ksQuestions=[];
+function renderKousuan(){
+  const grade=+$("#ksGrade").value,level=$("#ksLevel").value,count=+$("#ksCount").value,show=$("#ksAns").checked;
+  const seen=new Set();ksQuestions=[];
+  let guard=0;
+  while(ksQuestions.length<count&&guard++<count*30){const item=mathQ(grade,level);if(seen.has(item.q))continue;seen.add(item.q);ksQuestions.push(item)}
+  const names=["","一年级","二年级","三年级","四年级","五年级","六年级"];
+  $("#ksTitle").textContent=names[grade]+"口算练习";
+  $("#ksGrid").innerHTML=ksQuestions.map((it,i)=>`<div>${i+1}. ${esc(it.q)} ${show?`<span class="ans">${esc(it.ans)}</span>`:"____"}</div>`).join("");
+  $("#ksHint").textContent=`共 ${ksQuestions.length} 题。打印前${show?"已显示答案（适合老师留底）":"未显示答案（适合发给学生）"}；点「换一套题」重新出题。`;
+}
+["ksGrade","ksLevel","ksCount"].forEach(id=>$("#"+id).addEventListener("change",renderKousuan));
+$("#ksAns").addEventListener("change",()=>{const show=$("#ksAns").checked;$("#ksGrid").innerHTML=ksQuestions.map((it,i)=>`<div>${i+1}. ${esc(it.q)} ${show?`<span class="ans">${esc(it.ans)}</span>`:"____"}</div>`).join("")});
+$("#ksGen").onclick=renderKousuan;$("#ksPrint").onclick=()=>printArea("ksStage");renderKousuan();
+/* ===== 3 点名 ===== */
+let dmPicked=[],dmTimer=null;
+function dmPool(){const all=parseNames($("#dmNames").value);return $("#dmNoRepeat").checked?all.filter(n=>!dmPicked.includes(n)):all}
+function dmInfo(){const all=parseNames($("#dmNames").value);$("#dmInfo").textContent=`名单 ${all.length} 人，已点 ${dmPicked.length} 人${$("#dmNoRepeat").checked?`，还剩 ${Math.max(0,all.length-dmPicked.length)} 人`:""}`;
+  $("#dmHistory").innerHTML=dmPicked.map((n,i)=>`<span>${i+1}. ${esc(n)}</span>`).join("")}
+$("#dmBtn").onclick=()=>{
+  if(dmTimer){clearInterval(dmTimer);dmTimer=null;$("#dmBtn").textContent="开始点名";return}
+  const pool=dmPool();
+  if(!pool.length){$("#dmDisplay").textContent=parseNames($("#dmNames").value).length?"都点过啦":"先填名单";return}
+  $("#dmBtn").textContent="停！";
+  let ticks=0;const total=ri(18,30);
+  dmTimer=setInterval(()=>{
+    $("#dmDisplay").textContent=pool[ri(0,pool.length-1)];
+    if(++ticks>=total){clearInterval(dmTimer);dmTimer=null;$("#dmBtn").textContent="开始点名";
+      const winner=$("#dmDisplay").textContent;dmPicked.push(winner);dmInfo();beep(880,.25);beep(1174,.35,.18)}
+  },70);
+};
+$("#dmReset").onclick=()=>{dmPicked=[];$("#dmDisplay").textContent="准备点名";dmInfo()};
+$("#dmNames").addEventListener("input",dmInfo);$("#dmNoRepeat").addEventListener("change",dmInfo);dmInfo();
+/* ===== 4 倒计时 ===== */
+let tmTotal=300,tmLeft=300,tmTimer=null,tmEndAt=0;
+$("#timerChips").innerHTML=[1,2,3,5,10,15,20,30,45].map(m=>`<button class="chip" type="button" data-min="${m}">${m} 分钟</button>`).join("");
+const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+function tmRender(){$("#tmDisplay").textContent=fmt(Math.max(0,tmLeft));$("#tmDisplay").classList.toggle("warn",tmLeft<=10&&tmLeft>0||tmLeft===0&&tmTotal>0&&!tmTimer&&$("#tmMsg").textContent!=="");
+  $("#tmBar").style.width=(tmTotal?Math.max(0,tmLeft/tmTotal*100):0)+"%"}
+function tmStop(){if(tmTimer){clearInterval(tmTimer);tmTimer=null}$("#tmToggle").textContent=tmLeft>0&&tmLeft<tmTotal?"继续":"开始"}
+function tmSet(sec){tmStop();tmTotal=tmLeft=Math.max(0,sec);$("#tmMsg").textContent="";tmRender()}
+$("#timerChips").addEventListener("click",e=>{const b=e.target.closest("[data-min]");if(b){$("#tmMin").value=b.dataset.min;$("#tmSec").value=0;tmSet(+b.dataset.min*60)}});
+$("#tmSet").onclick=()=>tmSet((+$("#tmMin").value||0)*60+(+$("#tmSec").value||0));
+$("#tmReset").onclick=()=>tmSet(tmTotal);
+$("#tmPlus").onclick=()=>{tmTotal+=60;tmLeft+=60;if(tmTimer)tmEndAt+=60000;tmRender()};
+$("#tmToggle").onclick=()=>{
+  if(tmTimer){tmLeft=Math.max(0,Math.round((tmEndAt-Date.now())/1000));tmStop();tmRender();return}
+  if(tmLeft<=0)tmLeft=tmTotal;
+  if(tmLeft<=0)return;
+  $("#tmMsg").textContent="";tmEndAt=Date.now()+tmLeft*1000;$("#tmToggle").textContent="暂停";
+  tmTimer=setInterval(()=>{tmLeft=Math.max(0,Math.round((tmEndAt-Date.now())/1000));tmRender();
+    if(tmLeft<=5&&tmLeft>0)beep(660,.12);
+    if(tmLeft<=0){tmStop();$("#tmToggle").textContent="再来一次";$("#tmMsg").textContent="时间到！";beep(880,.4);beep(880,.4,.5);beep(1174,.7,1);tmRender()}},200);
+};
+tmRender();
+/* ===== 5 转盘 ===== */
+const WHEEL_COLORS=["#10294d","#c49a3f","#7fb069","#c0453a","#4a7fb5","#e3c478","#6d9e8a","#a86ba8","#d98a4a","#5b8a72"];
+let zpList=[],zpAngle=0,zpSpinning=false,zpWon=[];
+function zpRead(){zpList=$("#zpItems").value.split("\n").map(s=>s.trim()).filter(Boolean);drawWheel()}
+function drawWheel(){
+  const cv=$("#wheel"),ctx=cv.getContext("2d"),S=cv.width,c=S/2,R=c-14;
+  ctx.clearRect(0,0,S,S);
+  if(!zpList.length){ctx.fillStyle="#f1e5c8";ctx.beginPath();ctx.arc(c,c,R,0,7);ctx.fill();ctx.fillStyle="#6d7285";ctx.font="34px sans-serif";ctx.textAlign="center";ctx.fillText("先填写内容",c,c);return}
+  const seg=Math.PI*2/zpList.length;
+  zpList.forEach((item,i)=>{
+    const a0=zpAngle+i*seg-Math.PI/2,a1=a0+seg;
+    ctx.beginPath();ctx.moveTo(c,c);ctx.arc(c,c,R,a0,a1);ctx.closePath();
+    ctx.fillStyle=WHEEL_COLORS[i%WHEEL_COLORS.length];ctx.fill();
+    ctx.strokeStyle="#fffaf0";ctx.lineWidth=4;ctx.stroke();
+    ctx.save();ctx.translate(c,c);ctx.rotate(a0+seg/2);
+    ctx.fillStyle="#fffaf0";ctx.textAlign="right";ctx.font="700 "+(zpList.length>10?26:32)+"px 'PingFang SC','Microsoft YaHei',sans-serif";
+    const label=item.length>8?item.slice(0,8)+"…":item;
+    ctx.fillText(label,R-26,11);ctx.restore();
+  });
+  ctx.beginPath();ctx.arc(c,c,58,0,7);ctx.fillStyle="#fffaf0";ctx.fill();ctx.strokeStyle="#c49a3f";ctx.lineWidth=5;ctx.stroke();
+  ctx.fillStyle="#10294d";ctx.font="700 30px 'KaiTi',serif";ctx.textAlign="center";ctx.fillText("抽奖",c,c+11);
+}
+$("#zpApply").onclick=()=>{zpRead();$("#zpResult").textContent="转起来！"};
+$("#zpSpin").onclick=()=>{
+  if(zpSpinning)return;
+  if(zpList.length<2){$("#zpResult").textContent="至少填 2 项";return}
+  zpSpinning=true;$("#zpSpin").disabled=true;$("#zpResult").textContent="转动中…";
+  const seg=Math.PI*2/zpList.length;
+  const winnerIdx=ri(0,zpList.length-1);
+  /* 指针在顶部：让 winnerIdx 扇区中心停在顶部附近 */
+  const targetMod=-(winnerIdx*seg+seg/2)+(Math.random()-.5)*seg*.6;
+  const start=zpAngle;let delta=(targetMod-start)%(Math.PI*2);if(delta<0)delta+=Math.PI*2;
+  delta+=Math.PI*2*6;
+  const dur=4200,t0=performance.now();
+  const step=now=>{const p=Math.min(1,(now-t0)/dur);const ease=1-Math.pow(1-p,4);
+    zpAngle=start+delta*ease;drawWheel();
+    if(p<1)requestAnimationFrame(step);
+    else{zpSpinning=false;$("#zpSpin").disabled=false;
+      const winner=zpList[winnerIdx];$("#zpResult").textContent=""+winner;
+      zpWon.push(winner);$("#zpHistory").innerHTML=zpWon.map((w,i)=>`<span>${i+1}. ${esc(w)}</span>`).join("");
+      beep(880,.25);beep(1174,.4,.18);
+      if($("#zpRemove").checked){zpList.splice(winnerIdx,1);$("#zpItems").value=zpList.join("\n");setTimeout(drawWheel,900)}}
+  };
+  requestAnimationFrame(step);
+};
+zpRead();
+/* ===== 6 分组 ===== */
+let fzText="";
+$("#fzGen").onclick=()=>{
+  const names=shuffle(parseNames($("#fzNames").value));
+  if(names.length<2){$("#fzResult").innerHTML='<p class="hint">名单至少 2 人。</p>';return}
+  let groupCount=$("#fzMode").value==="groups"?Math.max(1,+$("#fzNum").value||1):Math.ceil(names.length/Math.max(1,+$("#fzNum").value||1));
+  groupCount=Math.min(groupCount,names.length);
+  const groups=Array.from({length:groupCount},()=>[]);
+  names.forEach((n,i)=>groups[i%groupCount].push(n));
+  $("#fzResult").innerHTML=groups.map((g,i)=>`<div class="group-card"><h4>第 ${i+1} 组（${g.length} 人）</h4><ul>${g.map(n=>`<li>${esc(n)}</li>`).join("")}</ul></div>`).join("");
+  fzText=groups.map((g,i)=>`第${i+1}组（${g.length}人）：${g.join("、")}`).join("\n");
+  $("#fzMsg").textContent=`共 ${names.length} 人，分成 ${groupCount} 组。`;
+};
+$("#fzCopy").onclick=async()=>{if(!fzText){$("#fzMsg").textContent="先生成分组。";return}
+  try{await navigator.clipboard.writeText(fzText);$("#fzMsg").textContent="分组结果已复制，可粘贴到班级群。"}catch(e){$("#fzMsg").textContent="复制失败，请长按选中结果手动复制。"}};
+/* ===== 7 拼音 ===== */
+const PINYIN={
+ shengmu:["b","p","m","f","d","t","n","l","g","k","h","j","q","x","zh","ch","sh","r","z","c","s","y","w"],
+ yunmu:["a","o","e","i","u","ü","ai","ei","ui","ao","ou","iu","ie","üe","er","an","en","in","un","ün","ang","eng","ing","ong"],
+ zhengti:["zhi","chi","shi","ri","zi","ci","si","yi","wu","yu","ye","yue","yuan","yin","yun","ying"],
+ sisheng:[["mā","má","mǎ","mà"],["bā","bá","bǎ","bà"],["yī","yí","yǐ","yì"],["wū","wú","wǔ","wù"],["ē","é","ě","è"],["āi","ái","ǎi","ài"],["ōu","óu","ǒu","òu"],["īn","ín","ǐn","ìn"]]
+};
+const PY_SAY={b:"玻",p:"坡",m:"摸",f:"佛",d:"得",t:"特",n:"讷",l:"勒",g:"哥",k:"科",h:"喝",j:"鸡",q:"七",x:"西",zh:"知",ch:"吃",sh:"诗",r:"日",z:"资",c:"雌",s:"思",y:"衣",w:"乌",a:"啊",o:"哦",e:"鹅",i:"衣",u:"乌","ü":"迂",ai:"哀",ei:"欸",ui:"威",ao:"熬",ou:"欧",iu:"优",ie:"椰","üe":"约",er:"儿",an:"安",en:"恩",in:"因",un:"温","ün":"晕",ang:"昂",eng:"鞥",ing:"英",ong:"翁",zhi:"知",chi:"吃",shi:"诗",ri:"日",zi:"资",ci:"雌",si:"思",yi:"衣",wu:"屋",yu:"鱼",ye:"叶",yue:"月",yuan:"圆",yin:"音",yun:"云",ying:"鹰"};
+let pyTab="shengmu";
+function renderPinyin(){
+  const data=PINYIN[pyTab];
+  if(pyTab==="sisheng"){
+    $("#pyGrid").innerHTML=data.map(g=>`<button class="py-cell" type="button" data-say="${esc(g.join(" "))}" style="min-width:150px">${g.join(" ")}<small>点读四声</small></button>`).join("");
+  }else{
+    $("#pyGrid").innerHTML=data.map(p=>`<button class="py-cell" type="button" data-say="${esc(PY_SAY[p]||p)}" data-py="${esc(p)}">${esc(p)}</button>`).join("");
+  }
+}
+$("#pySeg").addEventListener("click",e=>{const b=e.target.closest("[data-py]");if(!b)return;
+  pyTab=b.dataset.py;$$("#pySeg button").forEach(x=>x.classList.toggle("on",x===b));$("#pyPick").textContent="";renderPinyin()});
+$("#pyGrid").addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(b)speak(b.dataset.say,"zh-CN",.7)});
+$("#pyRandom").onclick=()=>{
+  const data=PINYIN[pyTab];
+  if(pyTab==="sisheng"){const g=data[ri(0,data.length-1)];$("#pyPick").textContent=g.join(" ");speak(g.join(" "),"zh-CN",.65)}
+  else{const p=data[ri(0,data.length-1)];$("#pyPick").textContent=p;speak(PY_SAY[p]||p,"zh-CN",.7)}
+};
+renderPinyin();
+/* ===== 8 听写 ===== */
+let txList=[],txIdx=0,txShown=false,txAutoTimer=null;
+function txLoad(){
+  txList=$("#txWords").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{
+    const m=l.match(/^([A-Za-z][A-Za-z' -]*?)(?:\s+([\u3400-\u9fff].*))?$/);
+    return m?{word:m[1].trim(),mean:(m[2]||"").trim()}:{word:l,mean:""}});
+  if($("#txShuffle").checked)txList=shuffle(txList);
+  txIdx=0;txRender();
+}
+function txRender(){
+  const cur=txList[txIdx];
+  $("#txProgress").textContent=txList.length?`第 ${txIdx+1} / ${txList.length} 个`:"先载入单词表";
+  txShown=!$("#txHide").checked;
+  $("#txWord").textContent=cur?cur.word:"—";
+  $("#txWord").style.filter=txShown?"none":"blur(14px)";
+  $("#txMean").textContent=cur&&cur.mean?cur.mean:"";
+  $("#txMean").classList.toggle("blur",!txShown);
+}
+$("#txLoad").onclick=txLoad;
+$("#txSpeak").onclick=()=>{const cur=txList[txIdx];if(cur){speak(cur.word,"en-US",.8);setTimeout(()=>speak(cur.word,"en-US",.8),1400)}};
+$("#txShow").onclick=()=>{txShown=!txShown;$("#txWord").style.filter=txShown?"none":"blur(14px)";$("#txMean").classList.toggle("blur",!txShown)};
+$("#txNext").onclick=()=>{if(txIdx<txList.length-1){txIdx++;txRender()}};
+$("#txPrev").onclick=()=>{if(txIdx>0){txIdx--;txRender()}};
+$("#txAuto").onclick=()=>{
+  if(txAutoTimer){clearInterval(txAutoTimer);txAutoTimer=null;$("#txAuto").textContent="开始自动连读";return}
+  if(!txList.length)txLoad();
+  $("#txAuto").textContent="停止连读";
+  const step=()=>{const cur=txList[txIdx];if(cur)speak(cur.word,"en-US",.8);
+    if(txIdx>=txList.length-1){clearInterval(txAutoTimer);txAutoTimer=null;$("#txAuto").textContent="开始自动连读";return}
+    txIdx++;txRender()};
+  step();txAutoTimer=setInterval(step,Math.max(3,+$("#txGap").value||6)*1000);
+};
+txLoad();
+/* ===== 9 座位表 ===== */
+let zwSeats=[],zwSel=-1;
+function zwRender(){
+  const cols=Math.min(10,Math.max(2,+$("#zwCols").value||6));
+  $("#zwGrid").style.gridTemplateColumns=`repeat(${cols},1fr)`;
+  $("#zwGrid").innerHTML=zwSeats.map((n,i)=>`<button type="button" class="seat${i===zwSel?" sel":""}" data-seat="${i}">${esc(n)||"空"}</button>`).join("");
+}
+function zwArrange(random){
+  let names=parseNames($("#zwNames").value);
+  if(random)names=shuffle(names);
+  const cols=Math.min(10,Math.max(2,+$("#zwCols").value||6));
+  const rows=Math.max(1,Math.ceil(names.length/cols));
+  zwSeats=Array.from({length:rows*cols},(_,i)=>names[i]||"");
+  zwSel=-1;zwRender();
+}
+$("#zwOrder").onclick=()=>zwArrange(false);
+$("#zwShuffle").onclick=()=>zwArrange(true);
+$("#zwCols").addEventListener("change",()=>zwArrange(false));
+$("#zwGrid").addEventListener("click",e=>{const b=e.target.closest("[data-seat]");if(!b)return;
+  const i=+b.dataset.seat;
+  if(zwSel===-1){zwSel=i}
+  else if(zwSel===i){zwSel=-1}
+  else{[zwSeats[zwSel],zwSeats[i]]=[zwSeats[i],zwSeats[zwSel]];zwSel=-1}
+  zwRender()});
+$("#zwPrint").onclick=()=>printArea("zwStage");
+zwArrange(false);
+/* ===== 10 成绩统计 ===== */
+$("#cjCalc").onclick=()=>{
+  const full=Math.max(1,+$("#cjFull").value||100);
+  const rows=$("#cjData").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{
+    const m=l.match(/^(.*?)[\s,，:：]*(-?\d+(?:\.\d+)?)\s*$/);
+    return m?{name:m[1].trim()||"—",score:+m[2]}:null}).filter(Boolean);
+  if(!rows.length){$("#cjResult").innerHTML='<p class="hint">没读到成绩。格式：一行一个，如「小明 92」，或只写分数。</p>';return}
+  const scores=rows.map(r=>r.score).sort((a,b)=>a-b);
+  const n=scores.length,sum=scores.reduce((a,b)=>a+b,0),avg=sum/n;
+  const median=n%2?scores[(n-1)/2]:(scores[n/2-1]+scores[n/2])/2;
+  const passLine=full*.6,goodLine=full*.8,exLine=full*.9;
+  const rate=x=>Math.round(scores.filter(s=>s>=x).length/n*1000)/10;
+  const bands=[[exLine,full,"优秀 ≥"+exLine],[goodLine,exLine,"良好 "+goodLine+"–"+(exLine-1)],[full*.7,goodLine,"中等 "+full*.7+"–"+(goodLine-1)],[passLine,full*.7,"及格 "+passLine+"–"+(full*.7-1)],[0,passLine,"不及格 <"+passLine]];
+  const bandRows=bands.map(([lo,hi,label],i)=>{
+    const c=scores.filter(s=>i===0?s>=lo:s>=lo&&s<hi).length;
+    return`<div class="dist-row"><span>${label}</span><span class="bar"><i style="width:${n?c/n*100:0}%"></i></span><span>${c} 人</span></div>`}).join("");
+  const ranked=[...rows].sort((a,b)=>b.score-a.score);
+  $("#cjResult").innerHTML=`
+    <div class="stat-cards">
+      <div class="stat-card"><b>${n}</b><span>人数</span></div>
+      <div class="stat-card"><b>${avg.toFixed(1)}</b><span>平均分</span></div>
+      <div class="stat-card"><b>${median}</b><span>中位数</span></div>
+      <div class="stat-card"><b>${scores[n-1]}</b><span>最高分</span></div>
+      <div class="stat-card"><b>${scores[0]}</b><span>最低分</span></div>
+      <div class="stat-card"><b>${rate(passLine)}%</b><span>及格率</span></div>
+      <div class="stat-card"><b>${rate(exLine)}%</b><span>优秀率</span></div>
+    </div>
+    <h3 style="color:var(--navy);margin:20px 0 8px">分数段分布</h3>${bandRows}
+    <h3 style="color:var(--navy);margin:20px 0 4px">排名</h3>
+    <table class="rank"><thead><tr><th>名次</th><th>姓名</th><th>分数</th></tr></thead>
+    <tbody>${ranked.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name)}</td><td>${r.score}</td></tr>`).join("")}</tbody></table>`;
+};
+/* ===== 11 噪音计 ===== */
+let zyStream=null,zyRaf=null,zyHistory=[],zyQuietSince=0;
+$("#zyTarget").addEventListener("input",e=>$("#zyTargetVal").textContent="目标 ≤ "+e.target.value);
+function zyDrawSpark(){
+  const cv=$("#noiseSpark"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  const target=+$("#zyTarget").value;
+  const yOf=db=>H-((db-30)/70)*H;
+  ctx.strokeStyle="#c0453a";ctx.setLineDash([8,7]);ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(0,yOf(target));ctx.lineTo(W,yOf(target));ctx.stroke();ctx.setLineDash([]);
+  if(zyHistory.length>1){ctx.strokeStyle="#10294d";ctx.lineWidth=3.5;ctx.beginPath();
+    zyHistory.forEach((db,i)=>{const x=i/(119)*W,y=yOf(db);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}
+}
+$("#zyToggle").onclick=async()=>{
+  if(zyStream){zyStream.getTracks().forEach(t=>t.stop());zyStream=null;cancelAnimationFrame(zyRaf);
+    $("#zyToggle").textContent="开启麦克风";$("#zyNum").textContent="--";$("#zyState").textContent="已关闭";$("#zyNeedle").style.left="0%";return}
+  try{
+    zyStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}});
+  }catch(e){$("#zyState").textContent="麦克风没打开：请允许浏览器使用麦克风后重试。";$("#zyState").style.color="var(--red)";return}
+  $("#zyToggle").textContent="关闭麦克风";
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const src=ctx.createMediaStreamSource(zyStream),an=ctx.createAnalyser();
+  an.fftSize=2048;src.connect(an);
+  const buf=new Float32Array(an.fftSize);let smooth=35,lastPush=0;
+  const loop=now=>{
+    an.getFloatTimeDomainData(buf);
+    let sum=0;for(let i=0;i<buf.length;i++)sum+=buf[i]*buf[i];
+    const rms=Math.sqrt(sum/buf.length);
+    const db=Math.max(30,Math.min(100,20*Math.log10(rms||1e-7)+95));
+    smooth=smooth*.82+db*.18;
+    const shown=Math.round(smooth),target=+$("#zyTarget").value;
+    $("#zyNum").textContent=shown;
+    $("#zyNeedle").style.left=Math.max(0,Math.min(100,(shown-30)/70*100))+"%";
+    const st=$("#zyState");
+    if(shown<=target){if(!zyQuietSince)zyQuietSince=now;
+      const sec=Math.floor((now-zyQuietSince)/1000);
+      st.textContent=sec>=10?`太棒了，已经安静 ${sec} 秒！`:"很好，保持安静…";st.style.color="var(--green)"}
+    else{zyQuietSince=0;st.textContent=shown<=target+12?"有点吵，声音小一点":"太吵啦，安静下来！";st.style.color=shown<=target+12?"#9a7414":"var(--red)"}
+    if(now-lastPush>250){zyHistory.push(shown);if(zyHistory.length>120)zyHistory.shift();lastPush=now;zyDrawSpark()}
+    zyRaf=requestAnimationFrame(loop);
+  };
+  zyRaf=requestAnimationFrame(loop);
+};
+zyDrawSpark();
+/* ===== 12 白板 ===== */
+let bbReady=false,bbColor="#22304a",bbErasing=false,bbStrokes=[],bbCurrent=null;
+const BB_COLORS=["#22304a","#c0453a","#2c5a3c","#1a5a9e","#c49a3f","#7a3a8c","#000000"];
+$("#bbColors").innerHTML=BB_COLORS.map((c,i)=>`<button type="button" class="swatch${i===0?" on":""}" data-color="${c}" style="background:${c}" aria-label="笔色 ${c}"></button>`).join("");
+$("#bbColors").addEventListener("click",e=>{const b=e.target.closest("[data-color]");if(!b)return;
+  bbColor=b.dataset.color;bbErasing=false;$("#bbEraser").textContent="橡皮擦";
+  $$("#bbColors .swatch").forEach(x=>x.classList.toggle("on",x===b))});
+$("#bbEraser").onclick=()=>{bbErasing=!bbErasing;$("#bbEraser").textContent=bbErasing?"正在擦除（点此切回画笔）":"橡皮擦"};
+function bbRedraw(){
+  const cv=$("#board"),ctx=cv.getContext("2d");
+  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cv.width,cv.height);
+  if($("#bbGridBg").checked){ctx.strokeStyle="#e8dcbc";ctx.lineWidth=1;
+    for(let x=0;x<cv.width;x+=44){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,cv.height);ctx.stroke()}
+    for(let y=0;y<cv.height;y+=44){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(cv.width,y);ctx.stroke()}}
+  const drawStroke=s=>{if(s.points.length<2){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(s.points[0][0],s.points[0][1],s.width/2,0,7);ctx.fill();return}
+    ctx.strokeStyle=s.color;ctx.lineWidth=s.width;ctx.lineCap="round";ctx.lineJoin="round";
+    ctx.beginPath();ctx.moveTo(s.points[0][0],s.points[0][1]);
+    s.points.forEach(p=>ctx.lineTo(p[0],p[1]));ctx.stroke()};
+  bbStrokes.forEach(drawStroke);
+  if(bbCurrent)drawStroke(bbCurrent);
+}
+function initBoard(){
+  const cv=$("#board");
+  const fit=()=>{const r=cv.getBoundingClientRect();const dpr=Math.min(2,window.devicePixelRatio||1);
+    cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);bbRedraw()};
+  if(!bbReady){
+    bbReady=true;
+    const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*cv.width,(e.clientY-r.top)/r.height*cv.height]};
+    let drawing=false;
+    cv.addEventListener("pointerdown",e=>{drawing=true;cv.setPointerCapture(e.pointerId);
+      const dpr=Math.min(2,window.devicePixelRatio||1);
+      bbCurrent={color:bbErasing?"#ffffff":bbColor,width:(+$("#bbWidth").value)*(bbErasing?4:1)*dpr,points:[pos(e)]};bbRedraw()});
+    cv.addEventListener("pointermove",e=>{if(!drawing||!bbCurrent)return;bbCurrent.points.push(pos(e));bbRedraw()});
+    const end=()=>{if(bbCurrent)bbStrokes.push(bbCurrent);bbCurrent=null;drawing=false;bbRedraw()};
+    cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
+    window.addEventListener("resize",()=>{if($("#panel-baiban").classList.contains("on"))fit()});
+  }
+  requestAnimationFrame(fit);
+}
+$("#bbUndo").onclick=()=>{bbStrokes.pop();bbRedraw()};
+$("#bbClear").onclick=()=>{bbStrokes=[];bbCurrent=null;bbRedraw()};
+$("#bbGridBg").addEventListener("change",bbRedraw);
+$("#bbSave").onclick=()=>{const a=document.createElement("a");a.download="白板-"+new Date().toISOString().slice(0,10)+".png";a.href=$("#board").toDataURL("image/png");a.click()};
+const startHash=location.hash.replace("#","");
+if(TOOLS.some(t=>t[0]===startHash))openTool(startHash);
+</script>
+</body>
+</html>
