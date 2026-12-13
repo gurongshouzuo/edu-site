@@ -8,7 +8,7 @@
 <link rel="icon" href="data:,">
 <title>课堂工具箱 · 大学生成长实验室</title>
 <style id="pageStyle"></style>
-<style>
+<style id="mainStyle">
 :root{
   --navy:#10294d; --navy2:#0b1e3a; --navy3:#1a3a68;
   --paper:#f8f1de; --paper2:#fffaf0; --paper3:#f1e5c8;
@@ -317,6 +317,23 @@ img,canvas,svg{max-width:100%}
   .print-target .paper-wrap:last-child .paper{page-break-after:auto;break-after:auto}
   .no-print{display:none!important}
 }
+/* ---------- 下载导出栏 ---------- */
+.export-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px;padding:10px 12px;background:#fff8e6;border:1px dashed var(--gold);border-radius:10px}
+.export-bar .ex-label{font-weight:700;color:var(--navy);font-size:14.5px}
+.dl-btn{min-height:44px;padding:8px 18px;border-radius:9px;border:1px solid var(--gold);background:var(--gold);color:#241a05;font-weight:700;font-size:14.5px}
+.dl-btn:hover{background:var(--gold2)}
+.dl-btn:disabled{opacity:.5;cursor:wait}
+.export-bar select{min-height:44px;border:1px solid #cbbd93;border-radius:9px;background:#fffdf6;padding:8px 10px;color:var(--ink);font-size:14.5px}
+.export-status{flex:1 1 100%;font-size:13px;color:var(--muted);line-height:1.6;min-height:1.2em}
+.export-status.ok{color:var(--green);font-weight:600}
+.export-status.err{color:var(--red);font-weight:600}
+.modal .export-bar{margin-top:12px}
+@media(max-width:767px){
+  .export-bar .ex-label{flex:1 1 100%}
+  .dl-btn{flex:1 1 28%;padding:8px 6px}
+  .export-bar select{flex:1 1 28%}
+}
+@media print{.export-bar{display:none!important}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -349,8 +366,8 @@ img,canvas,svg{max-width:100%}
     </div>
     <div class="featured" aria-label="打印排版升级">
       <h2>打印排版 · 已升级</h2>
-      <p>字帖、口算、座位表都能选纸张规格与方向，调边距、行列、字体字号，下方按整页纸实时预览，确认后再打印。</p>
-      <div class="tags"><span>A4 / A5 / B5 / Letter</span><span>横向 / 纵向</span><span>边距</span><span>每页行列</span><span>楷 · 宋 · 黑 · 仿宋</span><span>整页预览缩放</span></div>
+      <p>字帖、口算、座位表都能选纸张规格与方向，调边距、行列、字体字号，下方按整页纸实时预览，确认后打印，或下载成文件发给打印店、家长群。</p>
+      <div class="tags"><span>A4 / A5 / B5 / Letter</span><span>横向 / 纵向</span><span>边距</span><span>每页行列</span><span>楷 · 宋 · 黑 · 仿宋</span><span>整页预览缩放</span><span>下载 PDF / PNG / JPG / Word / HTML</span></div>
       <div class="go">
         <button class="btn gold sm" type="button" data-open-tool="zitie">字帖生成 →</button>
         <button class="btn gold sm" type="button" data-open-tool="kousuan">口算练习 →</button>
@@ -361,7 +378,7 @@ img,canvas,svg{max-width:100%}
     <div class="search-row"><input type="text" id="toolSearch" placeholder="搜索工具：字帖 / 点名 / 倒计时…" aria-label="搜索工具"></div>
     <div class="grid" id="toolGrid"></div>
     <p class="empty-note" id="emptyNote">没有找到这个工具，换个关键词试试。</p>
-    <p class="hint" style="margin-top:20px">小提示：名单类工具（点名、分组、座位表）把全班姓名粘贴进去即可，一行一个，或用空格、逗号分隔。打印类工具（字帖、口算、座位表）可选纸张规格（A4 / A5 / B5 / Letter）、方向、边距与每页行列，下方按整页纸实时预览，缩放确认后再打印。</p>
+    <p class="hint" style="margin-top:20px">小提示：名单类工具（点名、分组、座位表）把全班姓名粘贴进去即可，一行一个，或用空格、逗号分隔。打印类工具（字帖、口算、座位表）可选纸张规格（A4 / A5 / B5 / Letter）、方向、边距与每页行列，下方按整页纸实时预览，缩放确认后打印，或下载 PDF / PNG / JPG / Word / HTML 文件（多页完整，文件名带工具名与纸张规格）。</p>
   </section>
   <!-- 1 字帖 -->
   <section class="panel" id="panel-zitie">
@@ -383,7 +400,7 @@ img,canvas,svg{max-width:100%}
       <div class="paper-bar" data-bar-for="zt"></div>
       <div class="paper-viewport" id="ztViewport" aria-label="字帖整页预览"></div>
     </div>
-    <p class="hint">浅色字是描红（深浅可调），深色第一格是范字；后面的空格自己写。格子调大适合低年级，调小一页放更多字；每页列数 / 行数留空为按格子大小自动排，填了则按填的排、格子自动适配。预览即整页纸效果，可缩放，确认后打印。</p>
+    <p class="hint">浅色字是描红（深浅可调），深色第一格是范字；后面的空格自己写。格子调大适合低年级，调小一页放更多字；每页列数 / 行数留空为按格子大小自动排，填了则按填的排、格子自动适配。预览即整页纸效果，可缩放，确认后打印，或用上方下载栏导出 PDF / PNG / JPG / Word / HTML。</p>
   </section>
 
   <!-- 2 口算 -->
@@ -564,7 +581,7 @@ happy 快乐的</textarea></label>
       <div class="paper-bar" data-bar-for="zw"></div>
       <div class="paper-viewport" id="zwViewport" aria-label="座位表整页预览"></div>
     </div>
-    <p class="hint">换座：先点一个座位（变红），再点另一个座位，两人互换。每页列数在上方纸张设置里改（默认 6 列），行数留空为一页排满、放不下自动分页；名单不够时留空位。</p>
+    <p class="hint">换座：先点一个座位（变红），再点另一个座位，两人互换。每页列数在上方纸张设置里改（默认 6 列），行数留空为一页排满、放不下自动分页；名单不够时留空位。排好后可打印，或用上方下载栏导出 PDF / PNG / JPG / Word / HTML。</p>
   </section>
 
   <!-- 10 成绩 -->
@@ -638,7 +655,18 @@ happy 快乐的</textarea></label>
       <button class="zoom-btn" id="pvZoomActual" type="button">实际大小</button>
     </div>
     <div class="paper-viewport" id="previewViewport" aria-label="打印整页预览"></div>
-    <p class="hint" style="margin-top:10px">预览按所选纸张、方向与边距等比例显示，打印尺寸与纸张一致；打印窗口里请选同一纸张规格、边距选「无」、缩放选 100%。</p>
+    <p class="hint" style="margin-top:10px">预览按所选纸张、方向与边距等比例显示，打印尺寸与纸张一致；打印窗口里请选同一纸张规格、边距选「无」、缩放选 100%。也可以直接下载成文件：</p>
+    <div class="export-bar" aria-label="下载导出">
+      <span class="ex-label">下载导出</span>
+      <button class="dl-btn" type="button" data-export="pdf" data-export-prefix="preview">PDF</button>
+      <button class="dl-btn" type="button" data-export="png" data-export-prefix="preview">PNG</button>
+      <button class="dl-btn" type="button" data-export="jpg" data-export-prefix="preview">JPG</button>
+      <button class="dl-btn" type="button" data-export="docx" data-export-prefix="preview" title="Word 文档（.docx，整页版式保排版）">Word</button>
+      <button class="dl-btn" type="button" data-export="html" data-export-prefix="preview">HTML</button>
+      <label class="field" style="flex-direction:row;align-items:center;gap:6px">清晰度
+        <select class="ex-dpi" aria-label="导出清晰度"><option value="150">150 dpi</option><option value="200" selected>200 dpi</option><option value="300">300 dpi</option></select></label>
+      <span class="export-status" aria-live="polite">按当前纸张 / 方向 / 边距导出，多页完整；PNG / JPG 多页时打包为 ZIP，内含每页图片。</span>
+    </div>
     <div class="modal-actions">
       <button class="btn ghost" id="previewBack" type="button">返回修改</button>
       <button class="btn gold" id="previewConfirm" type="button">确认打印</button>
@@ -833,6 +861,315 @@ function doPrint(p){
   window.addEventListener("afterprint",done);
   setTimeout(()=>window.print(),60);setTimeout(done,6000);
 }
+/* ===== 下载导出：PDF / PNG / JPG / Word(docx) / HTML（字帖·口算·座位表） ===== */
+/* EXPORT-PURE-BEGIN 纯文件组装（ZIP / PDF / DOCX），不依赖 DOM */
+const CRC_TABLE=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(bytes){let c=0xFFFFFFFF;for(let i=0;i<bytes.length;i++)c=CRC_TABLE[(c^bytes[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function zipStore(files){ /* files:[{name,data:Uint8Array}]，存储模式（图片本身已压缩） */
+  const enc=new TextEncoder(),now=new Date();
+  const dosTime=((now.getHours()&31)<<11)|((now.getMinutes()&63)<<5)|((now.getSeconds()>>1)&31);
+  const dosDate=(((Math.max(1980,now.getFullYear())-1980)&127)<<9)|(((now.getMonth()+1)&15)<<5)|(now.getDate()&31);
+  const chunks=[],central=[];let offset=0;
+  const u16=v=>[v&255,(v>>8)&255],u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>24)&255];
+  files.forEach(f=>{
+    const name=enc.encode(f.name),crc=crc32(f.data),size=f.data.length;
+    const local=new Uint8Array([].concat(u32(0x04034b50),u16(20),u16(0x800),u16(0),u16(dosTime),u16(dosDate),u32(crc),u32(size),u32(size),u16(name.length),u16(0)));
+    chunks.push(local,name,f.data);
+    central.push(new Uint8Array([].concat(u32(0x02014b50),u16(20),u16(20),u16(0x800),u16(0),u16(dosTime),u16(dosDate),u32(crc),u32(size),u32(size),u16(name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset))),name);
+    offset+=local.length+name.length+size;
+  });
+  let centralSize=0;central.forEach(c=>centralSize+=c.length);
+  const end=new Uint8Array([].concat(u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(centralSize),u32(offset),u16(0)));
+  const out=new Uint8Array(offset+centralSize+end.length);let pos=0;
+  chunks.concat(central,[end]).forEach(c=>{out.set(c,pos);pos+=c.length});
+  return out;
+}
+function buildPdf(jpegs,wMm,hMm){ /* jpegs:[{data:Uint8Array,w,h}]，每页一张整页图，页尺寸=所选纸张 */
+  const enc=new TextEncoder(),W=(wMm*72/25.4).toFixed(2),H=(hMm*72/25.4).toFixed(2);
+  const objects=[];
+  objects[1]=enc.encode("<< /Type /Catalog /Pages 2 0 R >>");
+  const kids=jpegs.map((_,i)=>(3+i*3)+" 0 R").join(" ");
+  objects[2]=enc.encode(`<< /Type /Pages /Kids [${kids}] /Count ${jpegs.length} >>`);
+  jpegs.forEach((img,i)=>{
+    const page=3+i*3,content=4+i*3,image=5+i*3;
+    objects[page]=enc.encode(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${image} 0 R >> >> /Contents ${content} 0 R >>`);
+    const stream=enc.encode(`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`);
+    const head=enc.encode(`<< /Length ${stream.length} >>\nstream\n`),tail=enc.encode("\nendstream");
+    const cObj=new Uint8Array(head.length+stream.length+tail.length);
+    cObj.set(head,0);cObj.set(stream,head.length);cObj.set(tail,head.length+stream.length);
+    objects[content]=cObj;
+    const iHead=enc.encode(`<< /Type /XObject /Subtype /Image /Width ${img.w} /Height ${img.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.data.length} >>\nstream\n`);
+    const iObj=new Uint8Array(iHead.length+img.data.length+tail.length);
+    iObj.set(iHead,0);iObj.set(img.data,iHead.length);iObj.set(tail,iHead.length+img.data.length);
+    objects[image]=iObj;
+  });
+  const parts=[enc.encode("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n")],offsets=[0];let pos=parts[0].length;
+  for(let i=1;i<objects.length;i++){
+    offsets[i]=pos;
+    const head=enc.encode(i+" 0 obj\n"),foot=enc.encode("\nendobj\n");
+    parts.push(head,objects[i],foot);pos+=head.length+objects[i].length+foot.length;
+  }
+  const xrefPos=pos;
+  let xref="xref\n0 "+objects.length+"\n0000000000 65535 f \n";
+  for(let i=1;i<objects.length;i++)xref+=String(offsets[i]).padStart(10,"0")+" 00000 n \n";
+  xref+=`trailer\n<< /Size ${objects.length} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+  parts.push(enc.encode(xref));
+  const total=parts.reduce((a,c)=>a+c.length,0),out=new Uint8Array(total);let p=0;
+  parts.forEach(c=>{out.set(c,p);p+=c.length});
+  return out;
+}
+function buildDocx(pngs,wMm,hMm,landscape){ /* 真 .docx：每页一张整页版式图，节页面=所选纸张、边距 0，保排版 */
+  const enc=new TextEncoder();
+  const twips=mm=>Math.round(mm*1440/25.4),emu=mm=>Math.round(mm*36000);
+  const imgW=Math.max(10,wMm-2),imgH=Math.max(10,hMm-2);
+  const paras=pngs.map((_,i)=>
+    `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="center"/><w:rPr><w:sz w:val="4"/></w:rPr></w:pPr>`+
+    `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0">`+
+    `<wp:extent cx="${emu(imgW)}" cy="${emu(imgH)}"/><wp:docPr id="${i+1}" name="page${i+1}"/>`+
+    `<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">`+
+    `<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${i+1}" name="page${i+1}.png"/><pic:cNvPicPr/></pic:nvPicPr>`+
+    `<pic:blipFill><a:blip r:embed="rId${i+2}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>`+
+    `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${emu(imgW)}" cy="${emu(imgH)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>`+
+    `</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`).join("");
+  const documentXml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n`+
+    `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${paras}`+
+    `<w:sectPr><w:pgSz w:w="${twips(wMm)}" w:h="${twips(hMm)}"${landscape?' w:orient="landscape"':""}/>`+
+    `<w:pgMar w:top="0" w:right="0" w:bottom="0" w:left="0" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`+
+    `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+  const docRels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`+
+    `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>`+
+    pngs.map((_,i)=>`<Relationship Id="rId${i+2}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/page${i+1}.png"/>`).join("")+`</Relationships>`;
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">`+
+    `<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:rPr><w:sz w:val="4"/><w:szCs w:val="4"/></w:rPr></w:style></w:styles>`;
+  const contentTypes=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">`+
+    `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>`+
+    `<Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>`+
+    `<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>`+
+    `<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`;
+  const files=[
+    {name:"[Content_Types].xml",data:enc.encode(contentTypes)},
+    {name:"_rels/.rels",data:enc.encode(rels)},
+    {name:"word/document.xml",data:enc.encode(documentXml)},
+    {name:"word/_rels/document.xml.rels",data:enc.encode(docRels)},
+    {name:"word/styles.xml",data:enc.encode(styles)}];
+  pngs.forEach((png,i)=>files.push({name:`word/media/page${i+1}.png`,data:png}));
+  return zipStore(files);
+}
+/* EXPORT-PURE-END */
+function exportBarHTML(p){
+  return `<span class="ex-label">下载导出</span>
+  <button class="dl-btn" type="button" data-export="pdf" data-export-prefix="${p}">PDF</button>
+  <button class="dl-btn" type="button" data-export="png" data-export-prefix="${p}">PNG</button>
+  <button class="dl-btn" type="button" data-export="jpg" data-export-prefix="${p}">JPG</button>
+  <button class="dl-btn" type="button" data-export="docx" data-export-prefix="${p}" title="Word 文档（.docx，整页版式保排版）">Word</button>
+  <button class="dl-btn" type="button" data-export="html" data-export-prefix="${p}">HTML</button>
+  <label class="field" style="flex-direction:row;align-items:center;gap:6px">清晰度
+    <select class="ex-dpi" aria-label="导出清晰度"><option value="150">150 dpi</option><option value="200" selected>200 dpi</option><option value="300">300 dpi</option></select></label>
+  <span class="export-status" aria-live="polite">按当前纸张 / 方向 / 边距导出，多页完整；PNG / JPG 多页时打包为 ZIP，内含每页图片。</span>`;
+}
+$$("[data-bar-for]").forEach(bar=>{
+  const div=document.createElement("div");
+  div.className="export-bar";div.setAttribute("aria-label","下载导出");
+  div.innerHTML=exportBarHTML(bar.dataset.barFor);
+  bar.after(div);
+});
+function downloadBlob(blob,filename){
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+const nextFrame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,10)));
+function prepareExportClone(p,paper){
+  const box=document.createElement("div");
+  box.setAttribute("aria-hidden","true");
+  box.style.cssText="position:fixed;left:-99999px;top:0;z-index:-1;background:#fff";
+  box.innerHTML=$("#"+p+"Viewport").innerHTML;
+  box.querySelectorAll(".paper-wrap").forEach(w=>{w.style.width="auto";w.style.height="auto"});
+  box.querySelectorAll(".paper").forEach(pg=>{
+    pg.style.transform="none";pg.style.position="relative";pg.style.boxShadow="none";
+    pg.style.margin="0 0 12px";pg.style.width=paper.w+"mm";pg.style.height=paper.h+"mm";
+    pg.style.padding=paper.margin+"mm";
+  });
+  document.body.appendChild(box);
+  return box;
+}
+function drawRoundRect(ctx,x,y,w,h,r){
+  r=Math.max(0,Math.min(r,w/2,h/2));
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);
+}
+function renderPaperCanvas(paperEl,paper,dpi){
+  const base=paperEl.getBoundingClientRect();
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.round(paper.w*dpi/25.4);canvas.height=Math.round(paper.h*dpi/25.4);
+  const ctx=canvas.getContext("2d"),k=canvas.width/base.width;
+  ctx.setTransform(k,0,0,k,0,0);
+  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,base.width,base.height);
+  const rel=r=>({x:r.left-base.left,y:r.top-base.top,w:r.width,h:r.height});
+  /* 背景与边框 */
+  paperEl.querySelectorAll("*").forEach(el=>{
+    if(el.namespaceURI&&el.namespaceURI.includes("svg"))return;
+    const cs=getComputedStyle(el),r=rel(el.getBoundingClientRect());
+    if(r.w<=0||r.h<=0)return;
+    const radius=parseFloat(cs.borderTopLeftRadius)||0;
+    const bg=cs.backgroundColor;
+    if(bg&&bg!=="transparent"&&bg!=="rgba(0, 0, 0, 0)"){
+      drawRoundRect(ctx,r.x,r.y,r.w,r.h,radius);ctx.fillStyle=bg;ctx.fill();
+    }
+    const sides=["Top","Right","Bottom","Left"].map(s=>({
+      s,w:parseFloat(cs["border"+s+"Width"])||0,
+      style:cs["border"+s+"Style"],color:cs["border"+s+"Color"]}));
+    const uniform=sides.every(x=>x.w===sides[0].w&&x.style===sides[0].style&&x.color===sides[0].color);
+    if(uniform&&sides[0].w>0&&sides[0].style!=="none"){
+      const bw=sides[0].w;
+      drawRoundRect(ctx,r.x+bw/2,r.y+bw/2,r.w-bw,r.h-bw,Math.max(0,radius-bw/2));
+      ctx.strokeStyle=sides[0].color;ctx.lineWidth=bw;ctx.setLineDash([]);
+      if(sides[0].style==="dashed")ctx.setLineDash([bw*3,bw*2]);
+      ctx.stroke();ctx.setLineDash([]);
+    }else{
+      sides.forEach(({s,w,style,color})=>{
+        if(!w||style==="none")return;
+        ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();
+        ctx.setLineDash(style==="dotted"?[0.1,w*2.2]:style==="dashed"?[w*3,w*2]:[]);
+        ctx.lineCap=style==="dotted"?"round":"butt";
+        if(s==="Top"){ctx.moveTo(r.x,r.y+w/2);ctx.lineTo(r.x+r.w,r.y+w/2)}
+        if(s==="Bottom"){ctx.moveTo(r.x,r.y+r.h-w/2);ctx.lineTo(r.x+r.w,r.y+r.h-w/2)}
+        if(s==="Left"){ctx.moveTo(r.x+w/2,r.y);ctx.lineTo(r.x+w/2,r.y+r.h)}
+        if(s==="Right"){ctx.moveTo(r.x+r.w-w/2,r.y);ctx.lineTo(r.x+r.w-w/2,r.y+r.h)}
+        ctx.stroke();ctx.setLineDash([]);ctx.lineCap="butt";
+      });
+    }
+  });
+  /* 格子辅助线（田字格 / 米字格 / 拼音格 SVG） */
+  paperEl.querySelectorAll("svg").forEach(svg=>{
+    const r=rel(svg.getBoundingClientRect()),sx=r.w/100,sy=r.h/100;
+    svg.querySelectorAll("line").forEach(line=>{
+      const dash=(line.getAttribute("stroke-dasharray")||"").split(/\s+/).filter(Boolean).map(Number);
+      ctx.strokeStyle=line.getAttribute("stroke")||"#c9a0a0";
+      ctx.lineWidth=Math.max(.5,(parseFloat(line.getAttribute("stroke-width"))||1)*sx);
+      ctx.setLineDash(dash.length?dash.map(d=>d*sx):[]);
+      ctx.beginPath();
+      ctx.moveTo(r.x+(+line.getAttribute("x1"))*sx,r.y+(+line.getAttribute("y1"))*sy);
+      ctx.lineTo(r.x+(+line.getAttribute("x2"))*sx,r.y+(+line.getAttribute("y2"))*sy);
+      ctx.stroke();ctx.setLineDash([]);
+    });
+  });
+  /* 文字：逐字按浏览器排版位置落笔（居中 / 字距 / 换行与预览一致） */
+  const walker=document.createTreeWalker(paperEl,NodeFilter.SHOW_TEXT);
+  const range=document.createRange();let node;
+  while((node=walker.nextNode())){
+    if(!node.nodeValue||!node.nodeValue.trim())continue;
+    const parent=node.parentElement;
+    if(!parent||(parent.namespaceURI&&parent.namespaceURI.includes("svg")))continue;
+    const cs=getComputedStyle(parent);
+    let opacity=1,el=parent;
+    while(el&&el!==paperEl){opacity*=parseFloat(getComputedStyle(el).opacity)||1;el=el.parentElement}
+    ctx.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    ctx.fillStyle=cs.color;ctx.globalAlpha=opacity;ctx.textBaseline="alphabetic";ctx.textAlign="left";
+    const m=ctx.measureText("国");
+    const fAsc=m.fontBoundingBoxAscent||parseFloat(cs.fontSize)*.85;
+    const fDesc=m.fontBoundingBoxDescent||parseFloat(cs.fontSize)*.15;
+    for(let i=0;i<node.nodeValue.length;i++){
+      const ch=node.nodeValue[i];
+      if(ch===" "||ch==="\n"||ch==="\t")continue;
+      range.setStart(node,i);range.setEnd(node,i+1);
+      const rects=range.getClientRects();if(!rects.length)continue;
+      const r=rel(rects[0]);
+      const baseline=r.y+(r.h-(fAsc+fDesc))/2+fAsc;
+      ctx.fillText(ch,r.x,baseline);
+    }
+    ctx.globalAlpha=1;
+  }
+  return canvas;
+}
+const canvasBlob=(canvas,type,quality)=>new Promise((res,rej)=>canvas.toBlob(b=>b?res(b):rej(new Error("图片生成失败")),type,quality));
+let exporting=false;
+async function exportTool(p,format,dpi,statusEl){
+  if(exporting)return;
+  const lay=lastLayout[p];if(!lay)return;
+  if(p==="zw"&&typeof zwSel!=="undefined"&&zwSel!==-1){zwSel=-1;zwRender()}
+  const paper=lastLayout[p].paper,tool=PRINT_TOOLS[p].name;
+  const base=`${tool}-${paper.name}${paper.orient==="landscape"?"横向":"纵向"}-${paper.w}x${paper.h}mm`;
+  const say=(t,cls)=>{if(statusEl){statusEl.textContent=t;statusEl.className="export-status"+(cls?" "+cls:"")}};
+  exporting=true;
+  $$("[data-export]").forEach(b=>b.disabled=true);
+  let box=null;
+  try{
+    say(`正在生成 ${format==="docx"?"Word":format.toUpperCase()}…`);
+    await nextFrame();
+    try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))])}catch(e){}
+    box=prepareExportClone(p,paper);
+    const pages=[...box.querySelectorAll(".paper")];
+    if(!pages.length)throw new Error("没有可导出的页面");
+    if(format==="html"){
+      pages.forEach(pg=>{
+        pg.querySelectorAll("button").forEach(btn=>{
+          const div=document.createElement("div");
+          div.className=btn.className.replace(/\bsel\b/g,"").trim();
+          div.setAttribute("style",btn.getAttribute("style")||"");
+          div.textContent=btn.textContent;btn.replaceWith(div);
+        });
+        pg.style.margin="0 auto 18px";pg.style.boxShadow="0 6px 24px rgba(0,0,0,.25)";
+      });
+      const css=$("#mainStyle").textContent;
+      const html="<!doctype html>\n<html lang=\"zh-CN\"><head><meta charset=\"utf-8\">"+
+        `<meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(base)}</title><style>${css}\n`+
+        `@page{size:${paper.w}mm ${paper.h}mm;margin:0}`+
+        `body{background:#3a4a66;padding:18px 8px}.paper{position:relative;transform:none;overflow:hidden}`+
+        `@media print{body{background:#fff;padding:0}.paper{box-shadow:none!important;margin:0!important;page-break-after:always;break-after:page}.paper:last-child{page-break-after:auto;break-after:auto}}`+
+        `</style></head><body>`+pages.map(pg=>pg.outerHTML).join("\n")+"</body></html>";
+      downloadBlob(new Blob([html],{type:"text/html;charset=utf-8"}),base+".html");
+      say(`已下载：${base}.html（共 ${pages.length} 页，浏览器打开即可打印）`,"ok");
+      return;
+    }
+    const images=[];
+    for(let i=0;i<pages.length;i++){
+      say(`正在生成 ${format==="docx"?"Word":format.toUpperCase()}：第 ${i+1} / ${pages.length} 页…`);
+      await nextFrame();
+      const canvas=renderPaperCanvas(pages[i],paper,dpi);
+      const isJpeg=format==="jpg"||format==="pdf";
+      const blob=await canvasBlob(canvas,isJpeg?"image/jpeg":"image/png",isJpeg?.92:undefined);
+      images.push({blob,data:new Uint8Array(await blob.arrayBuffer()),w:canvas.width,h:canvas.height});
+      canvas.width=canvas.height=0;
+    }
+    if(format==="png"||format==="jpg"){
+      const ext=format;
+      if(images.length===1){
+        downloadBlob(images[0].blob,`${base}.${ext}`);
+        say(`已下载：${base}.${ext}（${paper.name} ${paper.orient==="landscape"?"横向":"纵向"}，${dpi} dpi）`,"ok");
+      }else{
+        const zip=zipStore(images.map((img,i)=>({name:`${base}-第${i+1}页.${ext}`,data:img.data})));
+        downloadBlob(new Blob([zip],{type:"application/zip"}),`${base}-${ext.toUpperCase()}共${images.length}页.zip`);
+        say(`已下载 ZIP：内含 ${images.length} 页 ${ext.toUpperCase()} 图片（${paper.name} ${paper.orient==="landscape"?"横向":"纵向"}，${dpi} dpi），解压即可逐页使用。`,"ok");
+      }
+    }else if(format==="pdf"){
+      const pdf=buildPdf(images,paper.w,paper.h);
+      downloadBlob(new Blob([pdf],{type:"application/pdf"}),base+".pdf");
+      say(`已下载：${base}.pdf（共 ${images.length} 页，页尺寸 ${paper.w}×${paper.h}mm，打印选实际大小）`,"ok");
+    }else if(format==="docx"){
+      const docx=buildDocx(images.map(i=>i.data),paper.w,paper.h,paper.orient==="landscape");
+      downloadBlob(new Blob([docx],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}),base+".docx");
+      say(`已下载：${base}.docx（共 ${images.length} 页，Word / WPS 打开，页面为 ${paper.name} ${paper.orient==="landscape"?"横向":"纵向"}）`,"ok");
+    }
+  }catch(err){
+    say("导出失败："+(err&&err.message?err.message:err)+"。可换个格式或降低清晰度再试。","err");
+  }finally{
+    if(box)box.remove();
+    exporting=false;
+    $$("[data-export]").forEach(b=>b.disabled=false);
+  }
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-export]");if(!b||b.disabled)return;
+  let p=b.dataset.exportPrefix;
+  if(p==="preview")p=previewPrefix;
+  if(!p)return;
+  const bar=b.closest(".export-bar");
+  const dpi=bar?+(bar.querySelector(".ex-dpi")||{}).value||200:200;
+  const statusEl=bar?bar.querySelector(".export-status"):null;
+  exportTool(p,b.dataset.export,dpi,statusEl);
+});
 function bindPaperSettings(p,onChange){
   ["Paper","Orient","MarginSel","MarginNum","Cols","Rows"].forEach(suffix=>{
     $("#"+p+suffix).addEventListener("input",e=>{
