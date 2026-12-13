@@ -7,6 +7,7 @@
 <meta name="description" content="课堂工具箱 · 大学生成长实验室 — 字帖、口算、点名、倒计时、转盘、分组、拼音、听写、座位表、成绩统计、噪音计与白板，教师课堂在线工具。">
 <link rel="icon" href="data:,">
 <title>课堂工具箱 · 大学生成长实验室</title>
+<style id="pageStyle"></style>
 <style>
 :root{
   --navy:#10294d; --navy2:#0b1e3a; --navy3:#1a3a68;
@@ -173,11 +174,47 @@ table.rank th{color:var(--navy)}
 .link-btn{background:none;border:0;color:var(--navy);text-decoration:underline;min-height:42px;padding:6px 4px;font-size:14px}
 footer{color:#9db1cf;text-align:center;font-size:13px;padding:8px 16px 30px;line-height:1.9}
 footer a{color:var(--gold2)}
+/* ---------- 纸张设置与整页预览 ---------- */
+.paper-settings{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:0 0 14px;padding:14px;background:rgba(16,41,77,.055);border:1px solid var(--line);border-radius:var(--r)}
+.paper-settings .ps-title{width:100%;font-weight:700;color:var(--navy);font-size:14.5px;letter-spacing:.06em}
+.paper-settings input[type=number]{width:82px}
+.field[hidden]{display:none}
+.paper-settings select{max-width:190px}
+.val-tag{font-size:12.5px;color:#7a5c14;font-weight:700}
+.paper-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.paper-summary{font-size:13.5px;color:#5b5a4e;font-weight:600;margin-right:auto;line-height:1.6}
+.zoom-btn{min-height:40px;min-width:42px;padding:6px 12px;border-radius:9px;border:1px solid var(--navy);background:transparent;color:var(--navy);font-size:14px;font-weight:600}
+.zoom-btn:hover{background:var(--paper3)}
+.zoom-val{min-width:52px;text-align:center;font-variant-numeric:tabular-nums;font-weight:700;color:var(--navy)}
+.paper-viewport{overflow:auto;max-height:80vh;background:linear-gradient(180deg,#31496e,#22365a);border-radius:12px;padding:20px 14px;overscroll-behavior:contain}
+.paper-stack{display:flex;flex-direction:column;align-items:center;gap:22px;width:max-content;min-width:100%}
+.paper-wrap{flex:none;position:relative}
+.paper{position:absolute;left:0;top:0;transform-origin:top left;background:#fff;color:#22304a;box-shadow:0 10px 34px rgba(0,0,0,.38);overflow:hidden;font-family:var(--print-font,"STKaiti","KaiTi",serif)}
+.paper .sheet-title{font-size:20pt;margin:0 0 2mm;font-family:var(--print-font,"STKaiti","KaiTi",serif)}
+.paper .sheet-info{font-size:11pt;margin:0 0 5mm;color:#555}
+.paper .page-foot{position:absolute;left:0;right:0;bottom:4mm;text-align:center;font-size:9pt;color:#8a8a8a;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.paper button{min-height:0}
+.paper .cell span{font-family:var(--print-font,"STKaiti","KaiTi",serif)}
+.paper .cell.pinyin span{inset:32% 0 0 0}
+.paper .math-grid{font-family:var(--print-font,"PingFang SC","Microsoft YaHei",sans-serif)}
+.paper .math-grid div{display:flex;align-items:center;border-bottom:1px dotted #cbbd93;padding:0 1mm}
+.paper .podium{font-family:var(--print-font,"PingFang SC","Microsoft YaHei",sans-serif);margin-bottom:4mm;padding:2.6mm;letter-spacing:.5em}
+.paper .seat{font-family:var(--print-font,"PingFang SC","Microsoft YaHei",sans-serif);border-radius:2mm;padding:1mm}
+.modal.wide{max-width:1020px;width:96vw}
+.modal.wide .paper-viewport{max-height:60vh}
+@page{size:A4 portrait;margin:0}
 @media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body{background:#fff;padding:0}
   body *{visibility:hidden}
   .print-target,.print-target *{visibility:visible}
-  .print-target{position:absolute;inset:0;margin:0;border:0;border-radius:0;box-shadow:none;padding:10mm}
+  .print-target{position:absolute;left:0;top:0;margin:0;border:0;border-radius:0;box-shadow:none;padding:0;background:#fff}
+  .print-target .paper-bar{display:none!important}
+  .print-target .paper-viewport{overflow:visible;max-height:none;padding:0;background:#fff;border-radius:0}
+  .print-target .paper-stack{gap:0;width:auto;min-width:0;display:block}
+  .print-target .paper-wrap{width:auto!important;height:auto!important}
+  .print-target .paper{position:relative;transform:none!important;box-shadow:none;margin:0;page-break-after:always;break-after:page}
+  .print-target .paper-wrap:last-child .paper{page-break-after:auto;break-after:auto}
   .no-print{display:none!important}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
@@ -211,7 +248,7 @@ footer a{color:var(--gold2)}
       </div>
     </div>
     <div class="grid" id="toolGrid"></div>
-    <p class="hint" style="margin-top:20px">小提示：名单类工具（点名、分组、座位表）把全班姓名粘贴进去即可，一行一个，或用空格、逗号分隔。打印类工具生成后点「打印」，在打印窗口里选 A4 即可。</p>
+    <p class="hint" style="margin-top:20px">小提示：名单类工具（点名、分组、座位表）把全班姓名粘贴进去即可，一行一个，或用空格、逗号分隔。打印类工具（字帖、口算、座位表）可选纸张规格（A4 / A5 / B5 / Letter）、方向、边距与每页行列，下方按整页纸实时预览，缩放确认后再打印。</p>
   </section>
   <!-- 1 字帖 -->
   <section class="panel" id="panel-zitie">
@@ -219,18 +256,21 @@ footer a{color:var(--gold2)}
     <p class="sub">输入要练的字或词语，生成田字格 / 米字格描红字帖，打印出来给学生写。</p></div>
     <div class="controls">
       <label class="field grow">练习内容（汉字，可带标点会被忽略）<input type="text" id="ztText" value="春眠不觉晓处处闻啼鸟" maxlength="120"></label>
-      <label class="field">格子<select id="ztGrid"><option value="tian">田字格</option><option value="mi">米字格</option><option value="fang">方格</option></select></label>
+      <label class="field">格子类型<select id="ztGrid"><option value="tian">田字格</option><option value="mi">米字格</option><option value="fang">方格</option><option value="pinyin">拼音格</option></select></label>
+      <label class="field">字体<select id="ztFont"><option value="kai" selected>楷体</option><option value="song">宋体</option><option value="hei">黑体</option><option value="fangsong">仿宋</option></select></label>
       <label class="field">每字描红遍数<select id="ztTrace"><option value="1">描 1 遍</option><option value="2" selected>描 2 遍</option><option value="3">描 3 遍</option><option value="0">只描首字</option></select></label>
       <label class="field">每字空格数<select id="ztBlank"><option value="2">2 格</option><option value="4" selected>4 格</option><option value="6">6 格</option><option value="8">8 格</option></select></label>
-      <label class="field">格子大小<input type="range" id="ztSize" min="44" max="96" value="64"></label>
-      <button class="btn gold" id="ztPrint" type="button">打印字帖</button>
+      <label class="field">格子大小 <span class="val-tag" id="ztSizeVal">18mm</span><input type="range" id="ztSize" min="11" max="30" step="0.5" value="18"></label>
+      <label class="field">字号 <span class="val-tag" id="ztFontSizeVal">42pt</span><input type="range" id="ztFontSize" min="18" max="72" step="1" value="42"></label>
+      <label class="field">描红深浅 <span class="val-tag" id="ztTraceOpVal">28%</span><input type="range" id="ztTraceOp" min="8" max="65" step="1" value="28"></label>
+      <button class="btn gold" id="ztPrint" type="button">打印预览</button>
     </div>
+    <div class="paper-settings" data-paper-for="zt"></div>
     <div class="stage" id="ztStage">
-      <p class="sheet-title">描 红 字 帖</p>
-      <p class="sheet-info">班级：__________　姓名：__________　日期：__________</p>
-      <div class="zitie-sheet" id="ztSheet"></div>
+      <div class="paper-bar" data-bar-for="zt"></div>
+      <div class="paper-viewport" id="ztViewport" aria-label="字帖整页预览"></div>
     </div>
-    <p class="hint">浅色字是描红，深色第一格是范字；后面的空格自己写。格子大小调大适合低年级，调小一页能放更多字。</p>
+    <p class="hint">浅色字是描红（深浅可调），深色第一格是范字；后面的空格自己写。格子调大适合低年级，调小一页放更多字；每页列数 / 行数留空为按格子大小自动排，填了则按填的排、格子自动适配。预览即整页纸效果，可缩放，确认后打印。</p>
   </section>
 
   <!-- 2 口算 -->
@@ -241,14 +281,16 @@ footer a{color:var(--gold2)}
       <label class="field">年级<select id="ksGrade"><option value="1">一年级</option><option value="2" selected>二年级</option><option value="3">三年级</option><option value="4">四年级</option><option value="5">五年级</option><option value="6">六年级</option></select></label>
       <label class="field">难度<select id="ksLevel"><option value="easy">基础</option><option value="mid" selected>适中</option><option value="hard">挑战</option></select></label>
       <label class="field">题量<select id="ksCount"><option>20</option><option selected>30</option><option>50</option><option>100</option></select></label>
+      <label class="field">字体<select id="ksFont"><option value="hei" selected>黑体</option><option value="kai">楷体</option><option value="song">宋体</option><option value="fangsong">仿宋</option></select></label>
+      <label class="field">字号 <span class="val-tag" id="ksFontSizeVal">16pt</span><input type="range" id="ksFontSize" min="11" max="26" step="1" value="16"></label>
       <label class="check"><input type="checkbox" id="ksAns"> 显示答案</label>
       <button class="btn" id="ksGen" type="button">换一套题</button>
-      <button class="btn gold" id="ksPrint" type="button">打印练习</button>
+      <button class="btn gold" id="ksPrint" type="button">打印预览</button>
     </div>
+    <div class="paper-settings" data-paper-for="ks"></div>
     <div class="stage" id="ksStage">
-      <p class="sheet-title" id="ksTitle">口算练习</p>
-      <p class="sheet-info">班级：__________　姓名：__________　用时：______　得分：______</p>
-      <div class="math-grid" id="ksGrid"></div>
+      <div class="paper-bar" data-bar-for="ks"></div>
+      <div class="paper-viewport" id="ksViewport" aria-label="口算整页预览"></div>
     </div>
     <p class="hint" id="ksHint"></p>
   </section>
@@ -398,17 +440,18 @@ happy 快乐的</textarea></label>
     <p class="sub">按名单顺序排座或随机排；点两个座位即可互换，排好打印贴墙上。</p></div>
     <div class="controls">
       <label class="field grow">学生名单<textarea id="zwNames" rows="3">小明 小红 小刚 小丽 小强 小芳 小军 小敏 小磊 小雪 小鹏 小婷 小超 小玉 小杰 小倩 小宇 小欣 小航 小璐 小博 小涵 小睿 小彤</textarea></label>
-      <label class="field">列数<input type="number" id="zwCols" min="2" max="10" value="6" style="width:76px"></label>
+      <label class="field">字体<select id="zwFont"><option value="hei" selected>黑体</option><option value="kai">楷体</option><option value="song">宋体</option><option value="fangsong">仿宋</option></select></label>
+      <label class="field">字号 <span class="val-tag" id="zwFontSizeVal">14pt</span><input type="range" id="zwFontSize" min="9" max="26" step="1" value="14"></label>
       <button class="btn" id="zwOrder" type="button">按顺序排</button>
       <button class="btn ghost" id="zwShuffle" type="button">随机排</button>
-      <button class="btn gold" id="zwPrint" type="button">打印座位表</button>
+      <button class="btn gold" id="zwPrint" type="button">打印预览</button>
     </div>
+    <div class="paper-settings" data-paper-for="zw"></div>
     <div class="stage" id="zwStage">
-      <p class="sheet-title">座 位 表</p>
-      <div class="podium">讲 台</div>
-      <div class="seat-grid" id="zwGrid"></div>
+      <div class="paper-bar" data-bar-for="zw"></div>
+      <div class="paper-viewport" id="zwViewport" aria-label="座位表整页预览"></div>
     </div>
-    <p class="hint">换座：先点一个座位（变红），再点另一个座位，两人互换。名单不够时留空位，多出的名单会提示。</p>
+    <p class="hint">换座：先点一个座位（变红），再点另一个座位，两人互换。每页列数在上方纸张设置里改（默认 6 列），行数留空为一页排满、放不下自动分页；名单不够时留空位。</p>
   </section>
 
   <!-- 10 成绩 -->
@@ -470,6 +513,25 @@ happy 快乐的</textarea></label>
 </div>
 </div>
 <footer>课堂工具箱 · 大学生成长实验室<br><a href="https://dxsczsys.com/">dxsczsys.com</a> · edu.dxsczsys.com</footer>
+<div class="overlay" id="previewOverlay" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+  <div class="modal wide">
+    <h2 id="previewTitle">打印预览</h2>
+    <div class="paper-bar" style="margin-top:8px">
+      <span class="paper-summary" id="previewSummary"></span>
+      <button class="zoom-btn" id="pvZoomOut" type="button" aria-label="缩小预览">−</button>
+      <span class="zoom-val" id="pvZoomVal">100%</span>
+      <button class="zoom-btn" id="pvZoomIn" type="button" aria-label="放大预览">＋</button>
+      <button class="zoom-btn" id="pvZoomFit" type="button">适应宽度</button>
+      <button class="zoom-btn" id="pvZoomActual" type="button">实际大小</button>
+    </div>
+    <div class="paper-viewport" id="previewViewport" aria-label="打印整页预览"></div>
+    <p class="hint" style="margin-top:10px">预览按所选纸张、方向与边距等比例显示，打印尺寸与纸张一致；打印窗口里请选同一纸张规格、边距选「无」、缩放选 100%。</p>
+    <div class="modal-actions">
+      <button class="btn ghost" id="previewBack" type="button">返回修改</button>
+      <button class="btn gold" id="previewConfirm" type="button">确认打印</button>
+    </div>
+  </div>
+</div>
 <div class="overlay" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
   <div class="modal">
     <h2 id="authTitle">统一登录</h2>
@@ -522,11 +584,134 @@ function openTool(id){
   if(location.hash!=="#"+(id||"")) history.replaceState(null,"",id?"#"+id:location.pathname);
   window.scrollTo({top:0,behavior:"smooth"});
   if(id==="baiban") initBoard();
+  const pfx={zitie:"zt",kousuan:"ks",zuowei:"zw"}[id];
+  if(pfx)requestAnimationFrame(()=>refreshZoom(pfx));
 }
 $("#toolGrid").addEventListener("click",e=>{const b=e.target.closest("[data-tool]");if(b)openTool(b.dataset.tool)});
 document.addEventListener("click",e=>{if(e.target.closest("[data-back]"))openTool("")});
 $("#brandHome").addEventListener("click",e=>{e.preventDefault();openTool("")});
-function printArea(id){const el=document.getElementById(id);el.classList.add("print-target");const done=()=>{el.classList.remove("print-target");window.removeEventListener("afterprint",done)};window.addEventListener("afterprint",done);setTimeout(()=>window.print(),60);setTimeout(done,4000)}
+/* ===== 纸张 / 排版 / 打印预览系统（字帖·口算·座位表共用） ===== */
+const PAPERS={A4:[210,297],A5:[148,210],B5:[176,250],Letter:[216,279]};
+const FONT_STACKS={
+ kai:'"STKaiti","KaiTi","楷体","Noto Serif SC",serif',
+ song:'"STSong","SimSun","宋体","Noto Serif SC",serif',
+ hei:'"PingFang SC","Microsoft YaHei","黑体","Noto Sans SC",sans-serif',
+ fangsong:'"STFangsong","FangSong","仿宋","Noto Serif SC",serif'};
+const PXMM=96/25.4; /* CSS mm 的像素数，100% 缩放 = 实际纸张大小 */
+const PRINT_TOOLS={zt:{stage:"ztStage",name:"字帖",cols:"",rows:""},ks:{stage:"ksStage",name:"口算练习",cols:"3",rows:""},zw:{stage:"zwStage",name:"座位表",cols:"6",rows:""}};
+const zoomState={zt:{mode:"fit",scale:.6},ks:{mode:"fit",scale:.6},zw:{mode:"fit",scale:.6}};
+const lastLayout={};
+function paperSettingsHTML(p){
+  const t=PRINT_TOOLS[p];
+  return `<span class="ps-title">纸张与排版</span>
+  <label class="field">纸张规格<select id="${p}Paper">
+    <option value="A4" selected>A4（210×297mm）</option><option value="A5">A5（148×210mm）</option>
+    <option value="B5">B5（176×250mm）</option><option value="Letter">Letter（216×279mm）</option></select></label>
+  <label class="field">方向<select id="${p}Orient"><option value="portrait" selected>纵向</option><option value="landscape">横向</option></select></label>
+  <label class="field">边距<select id="${p}MarginSel"><option value="8">窄 · 8mm</option><option value="12" selected>适中 · 12mm</option><option value="18">宽 · 18mm</option><option value="custom">自定义…</option></select></label>
+  <label class="field" id="${p}MarginNumWrap" hidden>边距（mm）<input type="number" id="${p}MarginNum" min="4" max="30" step="1" value="12"></label>
+  <label class="field">每页列数<input type="number" id="${p}Cols" min="1" max="20" step="1" value="${t.cols}" placeholder="自动"></label>
+  <label class="field">每页行数<input type="number" id="${p}Rows" min="1" max="40" step="1" value="${t.rows}" placeholder="自动"></label>`;
+}
+function paperBarHTML(p){
+  return `<span class="paper-summary" id="${p}Summary"></span>
+  <button class="zoom-btn" type="button" data-zoom="out" data-prefix="${p}" aria-label="缩小预览">−</button>
+  <span class="zoom-val" id="${p}ZoomVal">—</span>
+  <button class="zoom-btn" type="button" data-zoom="in" data-prefix="${p}" aria-label="放大预览">＋</button>
+  <button class="zoom-btn" type="button" data-zoom="fit" data-prefix="${p}">适应宽度</button>
+  <button class="zoom-btn" type="button" data-zoom="actual" data-prefix="${p}">实际大小</button>
+  <button class="zoom-btn" type="button" data-preview="${p}">全屏预览</button>`;
+}
+$$("[data-paper-for]").forEach(el=>{el.innerHTML=paperSettingsHTML(el.dataset.paperFor)});
+$$("[data-bar-for]").forEach(el=>{el.innerHTML=paperBarHTML(el.dataset.barFor)});
+function getPaper(p){
+  const name=$("#"+p+"Paper").value,orient=$("#"+p+"Orient").value;
+  let[w,h]=PAPERS[name];if(orient==="landscape")[w,h]=[h,w];
+  const sel=$("#"+p+"MarginSel").value;
+  const margin=Math.min(30,Math.max(4,sel==="custom"?(+$("#"+p+"MarginNum").value||12):+sel));
+  const colsRaw=$("#"+p+"Cols").value.trim(),rowsRaw=$("#"+p+"Rows").value.trim();
+  return{name,orient,w,h,margin,cols:colsRaw?Math.max(1,+colsRaw):0,rows:rowsRaw?Math.max(1,+rowsRaw):0,
+    usableW:w-margin*2,usableH:h-margin*2};
+}
+function fitScale(viewport,pw){const avail=Math.max(120,viewport.clientWidth-28);return Math.min(1.25,avail/(pw*PXMM))}
+function applyZoom(viewport,pw,ph,scale){
+  viewport.querySelectorAll(".paper-wrap").forEach(wrap=>{
+    wrap.style.width=(pw*PXMM*scale)+"px";wrap.style.height=(ph*PXMM*scale)+"px";
+    const paper=wrap.querySelector(".paper");if(paper)paper.style.transform=`scale(${scale})`;
+  });
+}
+function refreshZoom(p){
+  const lay=lastLayout[p];if(!lay)return;
+  const viewport=$("#"+p+"Viewport"),z=zoomState[p];
+  if(z.mode==="fit")z.scale=fitScale(viewport,lay.paper.w);
+  applyZoom(viewport,lay.paper.w,lay.paper.h,z.scale);
+  $("#"+p+"ZoomVal").textContent=Math.round(z.scale*100)+"%";
+}
+function renderPages(p,pagesHTML,paper,summary,fontStack){
+  const viewport=$("#"+p+"Viewport");
+  viewport.innerHTML=`<div class="paper-stack">`+pagesHTML.map((html,i)=>
+    `<div class="paper-wrap"><div class="paper" style="width:${paper.w}mm;height:${paper.h-0.5}mm;padding:${paper.margin}mm;--print-font:${fontStack}">${html}<div class="page-foot">第 ${i+1} / ${pagesHTML.length} 页</div></div></div>`).join("")+`</div>`;
+  lastLayout[p]={paper,pages:pagesHTML.length,summary};
+  $("#"+p+"Summary").textContent=summary;
+  refreshZoom(p);
+}
+function paperSummary(paper,cols,rows,pages,extra){
+  return `${paper.name} ${paper.orient==="landscape"?"横向":"纵向"} ${paper.w}×${paper.h}mm · 边距 ${paper.margin}mm · 每页 ${cols} 列 × ${rows} 行${extra?" · "+extra:""} · 共 ${pages} 页`;
+}
+document.addEventListener("click",e=>{
+  const zb=e.target.closest("[data-zoom]");
+  if(zb){const p=zb.dataset.prefix,z=zoomState[p];
+    if(zb.dataset.zoom==="fit")z.mode="fit";
+    else if(zb.dataset.zoom==="actual"){z.mode="manual";z.scale=1}
+    else{z.mode="manual";z.scale=Math.min(2.5,Math.max(.15,z.scale*(zb.dataset.zoom==="in"?1.2:1/1.2)))}
+    refreshZoom(p);return}
+  const pb=e.target.closest("[data-preview]");
+  if(pb)openPreview(pb.dataset.preview);
+});
+window.addEventListener("resize",()=>Object.keys(PRINT_TOOLS).forEach(p=>{if(zoomState[p].mode==="fit")refreshZoom(p)}));
+/* 全屏打印预览：确认后再打印 */
+let previewPrefix=null,previewScale=.6,previewMode="fit";
+function refreshPreviewZoom(){
+  const lay=lastLayout[previewPrefix];if(!lay)return;
+  const vp=$("#previewViewport");
+  if(previewMode==="fit")previewScale=fitScale(vp,lay.paper.w);
+  applyZoom(vp,lay.paper.w,lay.paper.h,previewScale);
+  $("#pvZoomVal").textContent=Math.round(previewScale*100)+"%";
+}
+function openPreview(p){
+  if(p==="zw"&&typeof zwSel!=="undefined"&&zwSel!==-1){zwSel=-1;zwRender()}
+  const lay=lastLayout[p];if(!lay)return;
+  previewPrefix=p;previewMode="fit";
+  $("#previewTitle").textContent="打印预览 · "+PRINT_TOOLS[p].name;
+  $("#previewSummary").textContent=lay.summary;
+  $("#previewViewport").innerHTML=$("#"+p+"Viewport").innerHTML;
+  $("#previewOverlay").classList.add("on");
+  requestAnimationFrame(refreshPreviewZoom);
+}
+$("#previewBack").onclick=()=>$("#previewOverlay").classList.remove("on");
+$("#previewOverlay").addEventListener("click",e=>{if(e.target.id==="previewOverlay")e.target.classList.remove("on")});
+$("#pvZoomIn").onclick=()=>{previewMode="manual";previewScale=Math.min(2.5,previewScale*1.2);refreshPreviewZoom()};
+$("#pvZoomOut").onclick=()=>{previewMode="manual";previewScale=Math.max(.15,previewScale/1.2);refreshPreviewZoom()};
+$("#pvZoomFit").onclick=()=>{previewMode="fit";refreshPreviewZoom()};
+$("#pvZoomActual").onclick=()=>{previewMode="manual";previewScale=1;refreshPreviewZoom()};
+$("#previewConfirm").onclick=()=>{$("#previewOverlay").classList.remove("on");setTimeout(()=>doPrint(previewPrefix),80)};
+function doPrint(p){
+  const lay=lastLayout[p];if(!lay)return;
+  const paper=lay.paper,el=document.getElementById(PRINT_TOOLS[p].stage);
+  $("#pageStyle").textContent=`@page{size:${paper.w}mm ${paper.h}mm;margin:0}`;
+  el.classList.add("print-target");
+  const done=()=>{el.classList.remove("print-target");window.removeEventListener("afterprint",done)};
+  window.addEventListener("afterprint",done);
+  setTimeout(()=>window.print(),60);setTimeout(done,6000);
+}
+function bindPaperSettings(p,onChange){
+  ["Paper","Orient","MarginSel","MarginNum","Cols","Rows"].forEach(suffix=>{
+    $("#"+p+suffix).addEventListener("input",e=>{
+      if(suffix==="MarginSel")$("#"+p+"MarginNumWrap").hidden=e.target.value!=="custom";
+      onChange(suffix);
+    });
+  });
+}
 let audioCtx=null;
 function beep(freq,dur,delay){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const t=audioCtx.currentTime+(delay||0);const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq;o.type="sine";g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(audioCtx.destination);o.start(t);o.stop(t+dur)}catch(e){}}
 function speak(text,lang,rate){try{const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=rate||.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
@@ -575,22 +760,43 @@ if(sb){
 /* ===== 1 字帖 ===== */
 function cellSVG(type){const dash='stroke="#c9a0a0" stroke-width="1" stroke-dasharray="4 4"';
   if(type==="fang")return"";
+  if(type==="pinyin"){ /* 上拼音格（四线）+ 下田字格 */
+    let lines=[8,16,24,32].map(y=>`<line x1="0" y1="${y}" x2="100" y2="${y}" ${dash}/>`).join("");
+    lines+=`<line x1="50" y1="32" x2="50" y2="100" ${dash}/><line x1="0" y1="66" x2="100" y2="66" ${dash}/>`;
+    return`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>`}
   let lines=`<line x1="50" y1="0" x2="50" y2="100" ${dash}/><line x1="0" y1="50" x2="100" y2="50" ${dash}/>`;
   if(type==="mi")lines+=`<line x1="0" y1="0" x2="100" y2="100" ${dash}/><line x1="100" y1="0" x2="0" y2="100" ${dash}/>`;
   return`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>`}
 function renderZitie(){
+  const paper=getPaper("zt");
   const chars=[...$("#ztText").value].filter(c=>/[\u3400-\u9fff]/.test(c));
-  const size=+$("#ztSize").value,trace=+$("#ztTrace").value,blank=+$("#ztBlank").value,type=$("#ztGrid").value;
-  const cell=(ch,op)=>`<div class="cell" style="width:${size}px;height:${size}px">${cellSVG(type)}${ch?`<span style="font-size:${size*.78}px;opacity:${op}">${esc(ch)}</span>`:""}</div>`;
-  $("#ztSheet").innerHTML=chars.length?chars.map(ch=>{
-    let h=cell(ch,1);
-    const traces=trace===0?0:trace;
-    for(let i=0;i<traces;i++)h+=cell(ch,.28);
-    for(let i=0;i<blank;i++)h+=cell("",0);
-    return h}).join(""):'<p class="hint">先在上方输入汉字。</p>';
+  const trace=+$("#ztTrace").value,blank=+$("#ztBlank").value,type=$("#ztGrid").value;
+  const fontPt=+$("#ztFontSize").value,traceOp=+$("#ztTraceOp").value/100;
+  $("#ztSizeVal").textContent=(+$("#ztSize").value)+"mm";
+  $("#ztFontSizeVal").textContent=fontPt+"pt";
+  $("#ztTraceOpVal").textContent=$("#ztTraceOp").value+"%";
+  const gap=1.6,header=30; /* 页眉（标题+班级姓名）预留 mm */
+  let cellMm=+$("#ztSize").value;
+  let cols=paper.cols||Math.max(1,Math.floor((paper.usableW+gap)/(cellMm+gap)));
+  cellMm=Math.min(cellMm,(paper.usableW-(cols-1)*gap)/cols);
+  let rows=paper.rows||Math.max(1,Math.floor((paper.usableH-header+gap)/(cellMm+gap)));
+  cellMm=Math.min(cellMm,(paper.usableH-header-(rows-1)*gap)/rows);
+  cellMm=Math.max(6,Math.floor(cellMm*10)/10);
+  const cell=(ch,op)=>`<div class="cell${type==="pinyin"?" pinyin":""}" style="width:${cellMm}mm;height:${cellMm}mm">${cellSVG(type)}${ch?`<span style="font-size:${fontPt}pt;opacity:${op}">${esc(ch)}</span>`:""}</div>`;
+  const cells=[];
+  chars.forEach(ch=>{cells.push(cell(ch,1));
+    for(let i=0;i<trace;i++)cells.push(cell(ch,traceOp));
+    for(let i=0;i<blank;i++)cells.push(cell("",0))});
+  const perPage=Math.max(1,cols*rows),pages=[];
+  const head=`<p class="sheet-title">描 红 字 帖</p><p class="sheet-info">班级：__________　姓名：__________　日期：__________</p>`;
+  if(!cells.length)pages.push(head+'<p class="hint">先在上方输入汉字。</p>');
+  for(let i=0;i<cells.length;i+=perPage)
+    pages.push(head+`<div class="zitie-sheet" style="gap:${gap}mm">`+cells.slice(i,i+perPage).join("")+`</div>`);
+  renderPages("zt",pages,paper,paperSummary(paper,cols,rows,pages.length,`格子 ${cellMm}mm`),FONT_STACKS[$("#ztFont").value]);
 }
-["ztText","ztGrid","ztTrace","ztBlank","ztSize"].forEach(id=>$("#"+id).addEventListener("input",renderZitie));
-$("#ztPrint").onclick=()=>printArea("ztStage");renderZitie();
+["ztText","ztGrid","ztTrace","ztBlank","ztSize","ztFont","ztFontSize","ztTraceOp"].forEach(id=>$("#"+id).addEventListener("input",renderZitie));
+bindPaperSettings("zt",()=>renderZitie());
+$("#ztPrint").onclick=()=>openPreview("zt");renderZitie();
 /* ===== 2 口算 ===== */
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function mathQ(grade,level){
@@ -613,19 +819,37 @@ function mathQ(grade,level){
   return{q:`${a} ${op} ${b} =`,ans};
 }
 let ksQuestions=[];
+function renderKousuanPages(){
+  const paper=getPaper("ks"),show=$("#ksAns").checked,fontPt=+$("#ksFontSize").value;
+  $("#ksFontSizeVal").textContent=fontPt+"pt";
+  const names=["","一年级","二年级","三年级","四年级","五年级","六年级"];
+  const header=30,gap=3;
+  const cols=paper.cols||3;
+  let rowH=fontPt*0.3528*1.9+4; /* 字号决定行高 mm */
+  let rows=paper.rows||Math.max(1,Math.floor((paper.usableH-header+gap)/(rowH+gap)));
+  if(paper.rows)rowH=Math.max(fontPt*0.3528*1.25,(paper.usableH-header-(rows-1)*gap)/rows);
+  const perPage=Math.max(1,cols*rows),pages=[];
+  const head=`<p class="sheet-title">${names[+$("#ksGrade").value]}口算练习</p><p class="sheet-info">班级：__________　姓名：__________　用时：______　得分：______</p>`;
+  for(let i=0;i<ksQuestions.length;i+=perPage){
+    const items=ksQuestions.slice(i,i+perPage).map((it,j)=>
+      `<div style="height:${rowH}mm;font-size:${fontPt}pt">${i+j+1}. ${esc(it.q)}&nbsp;${show?`<span class="ans">${esc(it.ans)}</span>`:"____"}</div>`).join("");
+    pages.push(head+`<div class="math-grid" style="grid-template-columns:repeat(${cols},1fr);gap:${gap}mm 8mm">`+items+`</div>`);
+  }
+  if(!pages.length)pages.push(head);
+  renderPages("ks",pages,paper,paperSummary(paper,cols,rows,pages.length,`字号 ${fontPt}pt`),FONT_STACKS[$("#ksFont").value]);
+  $("#ksHint").textContent=`共 ${ksQuestions.length} 题，每页 ${perPage} 题。打印前${show?"已显示答案（适合老师留底）":"未显示答案（适合发给学生）"}；改纸张 / 方向 / 边距 / 行列 / 字号，预览实时更新，点「换一套题」重新出题。`;
+}
 function renderKousuan(){
-  const grade=+$("#ksGrade").value,level=$("#ksLevel").value,count=+$("#ksCount").value,show=$("#ksAns").checked;
+  const grade=+$("#ksGrade").value,level=$("#ksLevel").value,count=+$("#ksCount").value;
   const seen=new Set();ksQuestions=[];
   let guard=0;
   while(ksQuestions.length<count&&guard++<count*30){const item=mathQ(grade,level);if(seen.has(item.q))continue;seen.add(item.q);ksQuestions.push(item)}
-  const names=["","一年级","二年级","三年级","四年级","五年级","六年级"];
-  $("#ksTitle").textContent=names[grade]+"口算练习";
-  $("#ksGrid").innerHTML=ksQuestions.map((it,i)=>`<div>${i+1}. ${esc(it.q)} ${show?`<span class="ans">${esc(it.ans)}</span>`:"____"}</div>`).join("");
-  $("#ksHint").textContent=`共 ${ksQuestions.length} 题。打印前${show?"已显示答案（适合老师留底）":"未显示答案（适合发给学生）"}；点「换一套题」重新出题。`;
+  renderKousuanPages();
 }
 ["ksGrade","ksLevel","ksCount"].forEach(id=>$("#"+id).addEventListener("change",renderKousuan));
-$("#ksAns").addEventListener("change",()=>{const show=$("#ksAns").checked;$("#ksGrid").innerHTML=ksQuestions.map((it,i)=>`<div>${i+1}. ${esc(it.q)} ${show?`<span class="ans">${esc(it.ans)}</span>`:"____"}</div>`).join("")});
-$("#ksGen").onclick=renderKousuan;$("#ksPrint").onclick=()=>printArea("ksStage");renderKousuan();
+["ksAns","ksFont","ksFontSize"].forEach(id=>$("#"+id).addEventListener("input",renderKousuanPages));
+bindPaperSettings("ks",()=>renderKousuanPages());
+$("#ksGen").onclick=renderKousuan;$("#ksPrint").onclick=()=>openPreview("ks");renderKousuan();
 /* ===== 3 点名 ===== */
 let dmPicked=[],dmTimer=null;
 function dmPool(){const all=parseNames($("#dmNames").value);return $("#dmNoRepeat").checked?all.filter(n=>!dmPicked.includes(n)):all}
@@ -789,29 +1013,47 @@ $("#txAuto").onclick=()=>{
 txLoad();
 /* ===== 9 座位表 ===== */
 let zwSeats=[],zwSel=-1;
+function zwCols(){return Math.min(12,Math.max(1,getPaper("zw").cols||6))}
 function zwRender(){
-  const cols=Math.min(10,Math.max(2,+$("#zwCols").value||6));
-  $("#zwGrid").style.gridTemplateColumns=`repeat(${cols},1fr)`;
-  $("#zwGrid").innerHTML=zwSeats.map((n,i)=>`<button type="button" class="seat${i===zwSel?" sel":""}" data-seat="${i}">${esc(n)||"空"}</button>`).join("");
+  const paper=getPaper("zw"),cols=zwCols(),fontPt=+$("#zwFontSize").value;
+  $("#zwFontSizeVal").textContent=fontPt+"pt";
+  const header=44,gap=2.5; /* 标题+讲台预留 mm */
+  const totalRows=Math.max(1,Math.ceil(zwSeats.length/cols));
+  const minRowH=13;
+  const capacity=Math.max(1,Math.floor((paper.usableH-header+gap)/(minRowH+gap)));
+  const rowsPerPage=Math.min(totalRows,paper.rows||capacity);
+  let rowH=(paper.usableH-header-(rowsPerPage-1)*gap)/rowsPerPage;
+  rowH=Math.max(minRowH,Math.min(44,rowH));
+  const perPage=cols*rowsPerPage,pages=[];
+  const head=`<p class="sheet-title">座 位 表</p><div class="podium">讲 台</div>`;
+  for(let start=0;start<Math.max(1,zwSeats.length);start+=perPage){
+    const seats=zwSeats.slice(start,start+perPage).map((n,j)=>{
+      const i=start+j;
+      return`<button type="button" class="seat${i===zwSel?" sel":""}" data-seat="${i}" style="height:${rowH}mm;font-size:${fontPt}pt">${esc(n)||"空"}</button>`}).join("");
+    pages.push(head+`<div class="seat-grid" style="grid-template-columns:repeat(${cols},1fr);gap:${gap}mm">`+seats+`</div>`);
+    if(!zwSeats.length)break;
+  }
+  renderPages("zw",pages,paper,paperSummary(paper,cols,rowsPerPage,pages.length,`字号 ${fontPt}pt`),FONT_STACKS[$("#zwFont").value]);
 }
 function zwArrange(random){
   let names=parseNames($("#zwNames").value);
   if(random)names=shuffle(names);
-  const cols=Math.min(10,Math.max(2,+$("#zwCols").value||6));
+  const cols=zwCols();
   const rows=Math.max(1,Math.ceil(names.length/cols));
   zwSeats=Array.from({length:rows*cols},(_,i)=>names[i]||"");
   zwSel=-1;zwRender();
 }
 $("#zwOrder").onclick=()=>zwArrange(false);
 $("#zwShuffle").onclick=()=>zwArrange(true);
-$("#zwCols").addEventListener("change",()=>zwArrange(false));
-$("#zwGrid").addEventListener("click",e=>{const b=e.target.closest("[data-seat]");if(!b)return;
+["zwFont","zwFontSize"].forEach(id=>$("#"+id).addEventListener("input",zwRender));
+bindPaperSettings("zw",suffix=>{if(suffix==="Cols")zwArrange(false);else zwRender()});
+$("#zwViewport").addEventListener("click",e=>{const b=e.target.closest("[data-seat]");if(!b)return;
   const i=+b.dataset.seat;
   if(zwSel===-1){zwSel=i}
   else if(zwSel===i){zwSel=-1}
   else{[zwSeats[zwSel],zwSeats[i]]=[zwSeats[i],zwSeats[zwSel]];zwSel=-1}
   zwRender()});
-$("#zwPrint").onclick=()=>printArea("zwStage");
+$("#zwPrint").onclick=()=>openPreview("zw");
 zwArrange(false);
 /* ===== 10 成绩统计 ===== */
 $("#cjCalc").onclick=()=>{
