@@ -202,6 +202,106 @@ footer a{color:var(--gold2)}
 .paper .seat{font-family:var(--print-font,"PingFang SC","Microsoft YaHei",sans-serif);border-radius:2mm;padding:1mm}
 .modal.wide{max-width:1020px;width:96vw}
 .modal.wide .paper-viewport{max-height:60vh}
+
+/* ---------- 分类筛选 / 打印升级入口（借鉴实验室站：分类筹码+计数、标签、进入按钮） ---------- */
+html,body{overflow-x:clip;max-width:100%}
+img,canvas,svg{max-width:100%}
+.cat-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.cat-chip{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:6px 14px 6px 14px;background:var(--paper2);color:var(--ink);font-size:15px;font-weight:600}
+.cat-chip .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.cat-chip .cnt{color:var(--muted);font-weight:500;font-size:13px}
+.cat-chip.on{background:var(--navy);border-color:var(--navy);color:var(--paper)}
+.cat-chip.on .cnt{color:var(--gold2)}
+.search-row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.search-row input{flex:1 1 220px;min-width:0}
+.featured{margin-top:16px;border:1.5px solid var(--gold);border-radius:var(--r);background:linear-gradient(180deg,#fff8e6,var(--paper));padding:16px}
+.featured h2{margin:0 0 4px;font-size:19px;color:var(--navy);font-family:"STKaiti","KaiTi",serif;letter-spacing:.04em}
+.featured p{margin:0;font-size:14px;color:#5b5a4e;line-height:1.7}
+.featured .tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.featured .tags span{font-size:12.5px;border:1px solid var(--line);background:#fffdf6;border-radius:6px;padding:4px 10px;color:#5b5a4e}
+.featured .go{display:flex;gap:8px;flex-wrap:wrap}
+.featured .go button{flex:1 1 140px}
+.card[hidden]{display:none}
+.empty-note{display:none;margin-top:18px;text-align:center;color:var(--muted);font-size:15px}
+.empty-note.on{display:block}
+.user-chip{max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ---------- 全屏适配：电脑 / iPad / 手机 ---------- */
+@media(min-width:768px) and (max-width:1180px){ /* iPad 竖/横 */
+  .wrap{padding:16px 16px 48px}
+  .sheet{padding:24px 22px 32px 54px}
+  .grid{grid-template-columns:repeat(4,1fr)}
+  .controls,.paper-settings{display:grid;grid-template-columns:repeat(3,1fr);align-items:end}
+  .controls .field.grow,.paper-settings .ps-title{grid-column:1/-1}
+  .controls>button,.controls>.check{align-self:end}
+  .field input,.field select,.field textarea{width:100%;min-width:0}
+  .paper-viewport{max-height:72dvh}
+  #board{height:min(58dvh,520px)}
+}
+@media(max-width:767px){ /* 手机 */
+  .topbar-in{padding:8px 12px;gap:8px;flex-wrap:wrap}
+  .brand{gap:8px;min-height:44px;min-width:0}
+  .mark{width:38px;height:38px;border-radius:8px}.mark svg{width:25px;height:25px}
+  .brand small{font-size:9.5px;letter-spacing:.18em;white-space:nowrap}
+  .brand strong{font-size:18px;white-space:nowrap}
+  .top-actions{gap:6px;flex-wrap:wrap;justify-content:flex-end;min-width:0}
+  .pill{min-height:40px;padding:7px 12px;font-size:13.5px;white-space:nowrap}
+  .user-chip{display:none!important}
+  .wrap{padding:10px 8px 40px}
+  .sheet{padding:18px 14px 26px;border-radius:14px;background:repeating-linear-gradient(180deg,var(--paper2) 0 31px,var(--line2) 31px 32px)}
+  .sheet::before{display:none}
+  .hero h1{font-size:30px}
+  .hero p{font-size:14.5px}
+  .grid{grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+  .card{min-height:118px;padding:13px 12px 12px}
+  .stamp{width:38px;height:38px;font-size:18px}
+  .card h3{font-size:16px}
+  .cat-chip{min-height:42px;padding:7px 12px;font-size:14px}
+  .featured{padding:14px}.featured .go button{flex:1 1 30%;padding:9px 6px;font-size:14px}
+  .panel-head h2{font-size:24px}
+  .panel-head .back{margin-left:0}
+  .controls,.paper-settings{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;align-items:end}
+  .controls .field.grow,.paper-settings .ps-title{grid-column:1/-1}
+  .controls>button{width:100%}
+  .controls .check{grid-column:span 1}
+  .field{min-width:0}
+  .field input,.field select,.field textarea{width:100%;min-width:0;max-width:none!important;font-size:16px}
+  .paper-settings input[type=number]{width:100%}
+  input[type=range]{width:100%}
+  .stage{padding:12px}
+  .paper-bar{gap:6px}
+  .paper-summary{flex:1 1 100%;margin-right:0}
+  .zoom-btn{flex:1 1 auto;padding:6px 8px}
+  .zoom-val{flex:none}
+  .paper-viewport{padding:12px 8px;max-height:68dvh;border-radius:10px}
+  .seg{display:flex;width:100%}
+  .seg button{flex:1 1 auto;padding:8px 6px;font-size:14px}
+  .py-cell{flex:1 1 56px}
+  .dist-row{grid-template-columns:70px 1fr 44px}
+  .wheel-wrap{gap:14px}
+  .overlay{padding:8px;align-items:end}
+  .modal{max-width:none;width:100%;max-height:94dvh;padding:20px 16px;border-radius:16px 16px 12px 12px}
+  .modal.wide{width:100%}
+  .modal.wide .paper-viewport{max-height:56dvh}
+  #board{height:min(52dvh,440px)}
+  .big-display{font-size:clamp(44px,14vw,72px)}
+  .timer-num{font-size:clamp(56px,18vw,96px)}
+  footer{padding-bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+@media(max-width:380px){
+  .brand small{display:none}
+  .brand strong{font-size:16.5px}
+  .pill{padding:7px 9px;font-size:13px}
+  .grid{gap:8px}.card p{font-size:12px}
+  .controls,.paper-settings{grid-template-columns:1fr}
+  .controls .check{grid-column:1/-1}
+}
+@media(min-width:1181px){.grid{grid-template-columns:repeat(6,1fr)}}
+@media(orientation:landscape) and (max-height:500px){
+  .topbar{position:static}
+  .paper-viewport{max-height:78dvh}
+  #board{height:66dvh}
+}
+
 @page{size:A4 portrait;margin:0}
 @media print{
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -247,7 +347,20 @@ footer a{color:var(--gold2)}
         <span class="tag">edu.dxsczsys.com</span><span class="tag">12 件工具</span><span class="tag">可打印</span><span class="tag">投屏友好</span><span class="tag">与主站统一登录</span>
       </div>
     </div>
+    <div class="featured" aria-label="打印排版升级">
+      <h2>打印排版 · 已升级</h2>
+      <p>字帖、口算、座位表都能选纸张规格与方向，调边距、行列、字体字号，下方按整页纸实时预览，确认后再打印。</p>
+      <div class="tags"><span>A4 / A5 / B5 / Letter</span><span>横向 / 纵向</span><span>边距</span><span>每页行列</span><span>楷 · 宋 · 黑 · 仿宋</span><span>整页预览缩放</span></div>
+      <div class="go">
+        <button class="btn gold sm" type="button" data-open-tool="zitie">字帖生成 →</button>
+        <button class="btn gold sm" type="button" data-open-tool="kousuan">口算练习 →</button>
+        <button class="btn gold sm" type="button" data-open-tool="zuowei">座位表 →</button>
+      </div>
+    </div>
+    <nav class="cat-bar" id="catBar" aria-label="工具分类"></nav>
+    <div class="search-row"><input type="text" id="toolSearch" placeholder="搜索工具：字帖 / 点名 / 倒计时…" aria-label="搜索工具"></div>
     <div class="grid" id="toolGrid"></div>
+    <p class="empty-note" id="emptyNote">没有找到这个工具，换个关键词试试。</p>
     <p class="hint" style="margin-top:20px">小提示：名单类工具（点名、分组、座位表）把全班姓名粘贴进去即可，一行一个，或用空格、逗号分隔。打印类工具（字帖、口算、座位表）可选纸张规格（A4 / A5 / B5 / Letter）、方向、边距与每页行列，下方按整页纸实时预览，缩放确认后再打印。</p>
   </section>
   <!-- 1 字帖 -->
@@ -564,20 +677,35 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const parseNames=t=>t.split(/[\n,，、;；\t ]+/).map(s=>s.trim()).filter(Boolean);
+const CATS=[["all","全部","#1a7fb5"],["print","打印排版","#3d7a52"],["interact","课堂互动","#c49a3f"],["teach","教学练习","#a86ba8"],["screen","投屏管理","#c0453a"]];
 const TOOLS=[
- ["zitie","字","字帖生成","田字格 / 米字格描红，可打印"],
- ["kousuan","算","口算练习","按年级出题，附答案可打印"],
- ["dianming","名","随机点名","滚动抽人，不重复可控"],
- ["daojishi","时","倒计时","大字投屏，到点提醒"],
- ["zhuanpan","奖","抽奖转盘","奖品名单上盘，公平抽取"],
- ["fenzu","组","分组工具","一键随机分小组"],
- ["pinyin","拼","拼音练习","声母韵母点读与抽读"],
- ["tingxie","听","英语听写","单词朗读，逐个听写"],
- ["zuowei","座","座位表","排座、换座、打印"],
- ["chengji","绩","成绩统计","平均分与分数段分布"],
- ["zaoyin","声","课堂噪音计","麦克风测音量，管纪律"],
- ["baiban","板","白板","投屏书写，保存图片"]];
-$("#toolGrid").innerHTML=TOOLS.map((t,i)=>`<button class="card" type="button" data-tool="${t[0]}"><span class="no">No.${String(i+1).padStart(2,"0")}</span><span class="stamp">${t[1]}</span><h3>${t[2]}</h3><p>${t[3]}</p></button>`).join("");
+ ["zitie","字","字帖生成","田字格 / 米字格描红，选纸打印","print"],
+ ["kousuan","算","口算练习","按年级出题，选纸打印附答案","print"],
+ ["dianming","名","随机点名","滚动抽人，不重复可控","interact"],
+ ["daojishi","时","倒计时","大字投屏，到点提醒","screen"],
+ ["zhuanpan","奖","抽奖转盘","奖品名单上盘，公平抽取","interact"],
+ ["fenzu","组","分组工具","一键随机分小组","interact"],
+ ["pinyin","拼","拼音练习","声母韵母点读与抽读","teach"],
+ ["tingxie","听","英语听写","单词朗读，逐个听写","teach"],
+ ["zuowei","座","座位表","排座、换座、选纸打印","print"],
+ ["chengji","绩","成绩统计","平均分与分数段分布","teach"],
+ ["zaoyin","声","课堂噪音计","麦克风测音量，管纪律","screen"],
+ ["baiban","板","白板","投屏书写，保存图片","screen"]];
+$("#toolGrid").innerHTML=TOOLS.map((t,i)=>`<button class="card" type="button" data-tool="${t[0]}" data-cat="${t[4]}" data-search="${t[2]} ${t[3]}"><span class="no">No.${String(i+1).padStart(2,"0")}</span><span class="stamp">${t[1]}</span><h3>${t[2]}</h3><p>${t[3]}</p></button>`).join("");
+let curCat="all";
+$("#catBar").innerHTML=CATS.map(c=>`<button type="button" class="cat-chip${c[0]==="all"?" on":""}" data-cat-chip="${c[0]}"><span class="dot" style="background:${c[2]}"></span>${c[1]}<span class="cnt">${c[0]==="all"?TOOLS.length:TOOLS.filter(t=>t[4]===c[0]).length}</span></button>`).join("");
+function filterTools(){
+  const q=$("#toolSearch").value.trim();let shown=0;
+  $$("#toolGrid .card").forEach(card=>{
+    const ok=(curCat==="all"||card.dataset.cat===curCat)&&(!q||card.dataset.search.includes(q));
+    card.hidden=!ok;if(ok)shown++;
+  });
+  $("#emptyNote").classList.toggle("on",shown===0);
+}
+$("#catBar").addEventListener("click",e=>{const b=e.target.closest("[data-cat-chip]");if(!b)return;
+  curCat=b.dataset.catChip;$$("#catBar .cat-chip").forEach(x=>x.classList.toggle("on",x===b));filterTools()});
+$("#toolSearch").addEventListener("input",filterTools);
+document.addEventListener("click",e=>{const b=e.target.closest("[data-open-tool]");if(b)openTool(b.dataset.openTool)});
 function openTool(id){
   $("#home").style.display=id?"none":"";
   $$(".panel").forEach(p=>p.classList.toggle("on",p.id==="panel-"+id));
@@ -633,7 +761,7 @@ function getPaper(p){
   return{name,orient,w,h,margin,cols:colsRaw?Math.max(1,+colsRaw):0,rows:rowsRaw?Math.max(1,+rowsRaw):0,
     usableW:w-margin*2,usableH:h-margin*2};
 }
-function fitScale(viewport,pw){const avail=Math.max(120,viewport.clientWidth-28);return Math.min(1.25,avail/(pw*PXMM))}
+function fitScale(viewport,pw){if(viewport.clientWidth<60)return .6;const avail=Math.max(120,viewport.clientWidth-28);return Math.min(1.25,avail/(pw*PXMM))}
 function applyZoom(viewport,pw,ph,scale){
   viewport.querySelectorAll(".paper-wrap").forEach(wrap=>{
     wrap.style.width=(pw*PXMM*scale)+"px";wrap.style.height=(ph*PXMM*scale)+"px";
@@ -668,7 +796,8 @@ document.addEventListener("click",e=>{
   const pb=e.target.closest("[data-preview]");
   if(pb)openPreview(pb.dataset.preview);
 });
-window.addEventListener("resize",()=>Object.keys(PRINT_TOOLS).forEach(p=>{if(zoomState[p].mode==="fit")refreshZoom(p)}));
+const refitAll=()=>Object.keys(PRINT_TOOLS).forEach(p=>{if(zoomState[p].mode==="fit")refreshZoom(p)});
+window.addEventListener("resize",refitAll);window.addEventListener("orientationchange",()=>setTimeout(refitAll,120));
 /* 全屏打印预览：确认后再打印 */
 let previewPrefix=null,previewScale=.6,previewMode="fit";
 function refreshPreviewZoom(){
