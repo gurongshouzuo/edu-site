@@ -336,6 +336,29 @@ img,canvas,svg{max-width:100%}
 @media print{.export-bar{display:none!important}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
+
+<style>
+@media screen{
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #2580ed!important;outline-offset:3px;box-shadow:0 0 0 3px white!important}
+:where(button,a,label,select){touch-action:manipulation}
+:where(h2,h3,[id]):target{scroll-margin-top:88px}
+@media(max-width:680px){
+body input:not([type=range],[type=checkbox],[type=radio],[type=file],[type=color]),body textarea,body select{font-size:16px!important}
+:where(button,select,input[type=search]){min-height:40px}
+}
+@media(prefers-reduced-motion:reduce){
+html,body{scroll-behavior:auto!important}
+*,*::before,*::after{transition-duration:0s!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
+}
+</style>
+<script>
+function catalogMatch(query,text){
+ const norm=value=>String(value).normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+ const source=norm(text);
+ return query.trim().split(/\s+/).every(term=>source.includes(norm(term)));
+}
+</script>
 </head>
 <body>
 <header class="topbar">
@@ -375,9 +398,9 @@ img,canvas,svg{max-width:100%}
       </div>
     </div>
     <nav class="cat-bar" id="catBar" aria-label="工具分类"></nav>
-    <div class="search-row"><input type="text" id="toolSearch" placeholder="搜索工具：字帖 / 点名 / 倒计时…" aria-label="搜索工具"></div>
+    <div class="search-row"><input type="search" id="toolSearch" placeholder="搜索工具：字帖 / 点名 / 倒计时…" aria-label="搜索工具"></div>
     <div class="grid" id="toolGrid"></div>
-    <p class="empty-note" id="emptyNote">没有找到这个工具，换个关键词试试。</p>
+    <p class="empty-note" id="emptyNote" role="status">当前分类没有匹配的工具。 <button type="button" class="cat-chip" id="resetTools">查看全部</button></p>
     <p class="hint" style="margin-top:20px">小提示：名单类工具（点名、分组、座位表）把全班姓名粘贴进去即可，一行一个，或用空格、逗号分隔。打印类工具（字帖、口算、座位表）可选纸张规格（A4 / A5 / B5 / Letter）、方向、边距与每页行列，下方按整页纸实时预览，缩放确认后打印，或下载 PDF / PNG / JPG / Word / HTML 文件（多页完整，文件名带工具名与纸张规格）。</p>
   </section>
   <!-- 1 字帖 -->
@@ -722,10 +745,11 @@ const TOOLS=[
 $("#toolGrid").innerHTML=TOOLS.map((t,i)=>`<button class="card" type="button" data-tool="${t[0]}" data-cat="${t[4]}" data-search="${t[2]} ${t[3]}"><span class="no">No.${String(i+1).padStart(2,"0")}</span><span class="stamp">${t[1]}</span><h3>${t[2]}</h3><p>${t[3]}</p></button>`).join("");
 let curCat="all";
 $("#catBar").innerHTML=CATS.map(c=>`<button type="button" class="cat-chip${c[0]==="all"?" on":""}" data-cat-chip="${c[0]}"><span class="dot" style="background:${c[2]}"></span>${c[1]}<span class="cnt">${c[0]==="all"?TOOLS.length:TOOLS.filter(t=>t[4]===c[0]).length}</span></button>`).join("");
+$("#resetTools").onclick=()=>{$("#toolSearch").value="";document.querySelector('[data-cat-chip="all"]').click();$("#toolSearch").focus()};
 function filterTools(){
   const q=$("#toolSearch").value.trim();let shown=0;
   $$("#toolGrid .card").forEach(card=>{
-    const ok=(curCat==="all"||card.dataset.cat===curCat)&&(!q||card.dataset.search.includes(q));
+    const ok=(curCat==="all"||card.dataset.cat===curCat)&&(catalogMatch(q,card.dataset.search+" "+card.textContent));
     card.hidden=!ok;if(ok)shown++;
   });
   $("#emptyNote").classList.toggle("on",shown===0);
