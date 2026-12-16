@@ -359,7 +359,45 @@ function catalogMatch(query,text){
  return query.trim().split(/\s+/).every(term=>source.includes(norm(term)));
 }
 </script>
-</head>
+<style>
+@media screen{
+:root{--ui:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;--sky:#a1f3e5;--marine:#132f59}
+body,h1,h2,h3,h4,.brand,button,input,textarea,select{font-family:var(--ui)}
+body{-webkit-font-smoothing:antialiased}
+h1,h2,h3{text-wrap:balance}p{overflow-wrap:anywhere}
+button:not(:disabled),a[href]{cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+a,button{-webkit-tap-highlight-color:#58c7cd28}
+header.topbar{box-shadow:0 2px 16px #051b4012}
+input[type=search]:focus{outline:3px solid #5ba5ff66;outline-offset:2px}
+}
+@media screen{
+.hero h1,.hero-grid h1,main h1{font-family:var(--ui);letter-spacing:-.025em;line-height:1.28}
+.hero p{line-height:1.75}
+#toolGrid .card,#grid .card,#subjGrid .subj,.nav-grid a,.proto-tabs button,.feed .post{background:#fff;border:1px solid #d9e3f1;border-radius:16px;box-shadow:0 3px 12px #0c316409;color:#122e55;transition:transform .18s,border-color .18s}
+#toolGrid .card:before,#toolGrid .card:after{display:none}
+#toolGrid .card h3,#grid .card h3,.sec-head h2,.section-head h2{font-family:var(--ui);line-height:1.4;letter-spacing:0}
+#toolGrid .card p,#grid .card p{line-height:1.68;color:#536781;font-size:14px}
+#toolGrid,#grid,.subj-grid{gap:14px}
+#toolSearch,#homeSearch,#gSearch,.search-row input[type=search]{border-radius:12px;min-height:46px;padding:10px 14px;border:1px solid #bdcfeb;background:white;color:#1a345c;width:100%;min-width:0}
+#protoTabs button[aria-selected=true],#protoTabs button.on{background:#143964;color:white}
+#stage>.panel,.hero[aria-label="今日进度"]{background:#f9fbff;border:1px solid #dae6f7;border-radius:18px;box-shadow:0 6px 24px #091f4414}
+#stage>.panel:before,#stage>.panel:after,.hero[aria-label="今日进度"]:before,.hero[aria-label="今日进度"]:after{display:none}
+@media(hover:hover){:is(#toolGrid .card,#grid .card,#subjGrid .subj,.nav-grid a,.proto-tabs button):hover{border-color:#76a2e0;transform:translateY(-2px)}}
+@media(max-width:620px){#toolGrid,#grid,.subj-grid{gap:10px}#toolGrid .card p,#grid .card p{font-size:13px}.hero h1{font-size:clamp(23px,6vw,29px)}}
+}
+
+</style>
+<style>@media screen{
+#home .hero{background:#12335e;color:white;border-radius:18px;padding:21px 24px}
+#home .hero h1{color:white;font-size:30px}#home .hero p{color:#dce9fa}
+#home .hero-meta,#home .featured .tags{display:none}
+#home .featured{background:#edf4ff;border:1px solid #c5d9f3;border-radius:15px;padding:14px 18px}
+#home .featured h2{font:700 17px var(--ui)}
+#home .featured .go{gap:8px;display:flex;flex-wrap:wrap}
+#home .featured .go button{border-radius:10px;background:#143c72;color:white}
+@media(max-width:600px){#home .featured p{display:none}#home .featured .go button{font-size:13px;padding:8px}#home .featured{padding:12px}#home .hero{padding:16px}}
+}</style></head>
 <body>
 <header class="topbar">
   <div class="topbar-in">
@@ -382,13 +420,13 @@ function catalogMatch(query,text){
   <section id="home">
     <div class="hero">
       <h1>课堂工具箱</h1>
-      <p>老师上课要用的小工具，一页全齐：生成字帖与口算卷、随机点名、倒计时、抽奖、分组、拼音、听写、排座位、算成绩、测噪音、写白板。点开就能用，不用安装。</p>
+      <p>12 件课堂工具，覆盖课前备课、随堂互动和课后练习。</p>
       <div class="hero-meta">
         <span class="tag">edu.dxsczsys.com</span><span class="tag">12 件工具</span><span class="tag">可打印</span><span class="tag">投屏友好</span><span class="tag">与主站统一登录</span>
       </div>
     </div>
     <div class="featured" aria-label="打印排版升级">
-      <h2>打印排版 · 已升级</h2>
+      <h2>快速打印</h2>
       <p>字帖、口算、座位表都能选纸张规格与方向，调边距、行列、字体字号，下方按整页纸实时预览，确认后打印，或下载成文件发给打印店、家长群。</p>
       <div class="tags"><span>A4 / A5 / B5 / Letter</span><span>横向 / 纵向</span><span>边距</span><span>每页行列</span><span>楷 · 宋 · 黑 · 仿宋</span><span>整页预览缩放</span><span>下载 PDF / PNG / JPG / Word / HTML</span></div>
       <div class="go">
