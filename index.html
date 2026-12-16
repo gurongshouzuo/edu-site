@@ -1379,20 +1379,34 @@ function renderKousuan(){
 bindPaperSettings("ks",()=>renderKousuanPages());
 $("#ksGen").onclick=renderKousuan;$("#ksPrint").onclick=()=>openPreview("ks");renderKousuan();
 /* ===== 3 点名 ===== */
-let dmPicked=[],dmTimer=null;
+let dmPicked=[],dmTimer=null,dmCurrent=null;
 function dmPool(){const all=parseNames($("#dmNames").value);return $("#dmNoRepeat").checked?all.filter(n=>!dmPicked.includes(n)):all}
 function dmInfo(){const all=parseNames($("#dmNames").value);$("#dmInfo").textContent=`名单 ${all.length} 人，已点 ${dmPicked.length} 人${$("#dmNoRepeat").checked?`，还剩 ${Math.max(0,all.length-dmPicked.length)} 人`:""}`;
   $("#dmHistory").innerHTML=dmPicked.map((n,i)=>`<span>${i+1}. ${esc(n)}</span>`).join("")}
+/* 手动停与自动停共用结算：当前滚动到的名字入已点（不重复模式下池中本就无已点者，
+   中途改名单/开关导致撞名时改从当前池重抽，保证已点 +1、还剩 -1 且不重复） */
+function dmSettle(){
+  if(dmTimer){clearInterval(dmTimer);dmTimer=null}
+  $("#dmBtn").textContent="开始点名";
+  let winner=dmCurrent;dmCurrent=null;
+  if(!winner)return;
+  if($("#dmNoRepeat").checked&&dmPicked.includes(winner)){
+    const pool=dmPool();if(!pool.length){dmInfo();return}
+    winner=pool[ri(0,pool.length-1)];
+  }
+  $("#dmDisplay").textContent=winner;dmPicked.push(winner);dmInfo();beep(880,.25);beep(1174,.35,.18);
+}
 $("#dmBtn").onclick=()=>{
-  if(dmTimer){clearInterval(dmTimer);dmTimer=null;$("#dmBtn").textContent="开始点名";return}
+  if(dmTimer){dmSettle();return}
   const pool=dmPool();
   if(!pool.length){$("#dmDisplay").textContent=parseNames($("#dmNames").value).length?"都点过啦":"先填名单";return}
   $("#dmBtn").textContent="停！";
+  /* 先立刻滚出一个名字，手停再快也有当前名可结算 */
+  dmCurrent=pool[ri(0,pool.length-1)];$("#dmDisplay").textContent=dmCurrent;
   let ticks=0;const total=ri(18,30);
   dmTimer=setInterval(()=>{
-    $("#dmDisplay").textContent=pool[ri(0,pool.length-1)];
-    if(++ticks>=total){clearInterval(dmTimer);dmTimer=null;$("#dmBtn").textContent="开始点名";
-      const winner=$("#dmDisplay").textContent;dmPicked.push(winner);dmInfo();beep(880,.25);beep(1174,.35,.18)}
+    dmCurrent=pool[ri(0,pool.length-1)];$("#dmDisplay").textContent=dmCurrent;
+    if(++ticks>=total)dmSettle();
   },70);
 };
 $("#dmReset").onclick=()=>{dmPicked=[];$("#dmDisplay").textContent="准备点名";dmInfo()};
