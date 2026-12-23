@@ -1219,7 +1219,7 @@ html body.glass.unified[data-site="shijuan"][data-site] > header:first-of-type n
  html body.glass.unified[data-site="word"][data-site] #cats button{min-height:37px!important;padding:5px 8px!important}
  html body.glass.unified[data-site="word"][data-site] #cats{gap:5px!important}
 }
-</style></head>
+</style><link rel="manifest" href="./app.webmanifest"><link rel="apple-touch-icon" href="./icon192.png"><link rel="stylesheet" href="./ui.css"><script defer src="./app.js"></script></head>
 <body data-site="edu" class="glass unified light">
 <header class="topbar">
   <div class="topbar-in">
@@ -1618,7 +1618,7 @@ $("#catBar").addEventListener("click",e=>{const b=e.target.closest("[data-cat-ch
   curCat=b.dataset.catChip;$$("#catBar .cat-chip").forEach(x=>x.classList.toggle("on",x===b));filterTools()});
 $("#toolSearch").addEventListener("input",filterTools);
 document.addEventListener("click",e=>{const b=e.target.closest("[data-open-tool]");if(b)openTool(b.dataset.openTool)});
-function openTool(id){
+function openTool(id){if(id)window.dxVisit?.(id);
   $("#home").style.display=id?"none":"";
   $$(".panel").forEach(p=>p.classList.toggle("on",p.id==="panel-"+id));
   if(location.hash!=="#"+(id||"")) history.replaceState(null,"",id?"#"+id:location.pathname);
