@@ -2002,7 +2002,13 @@ async function exportTool(p,format,dpi,statusEl){
         `@page{size:${paper.w}mm ${paper.h}mm;margin:0}`+
         `body{background:#3a4a66;padding:18px 8px}.paper{position:relative;transform:none;overflow:hidden}`+
         `@media print{body{background:#fff;padding:0}.paper{box-shadow:none!important;margin:0!important;page-break-after:always;break-after:page}.paper:last-child{page-break-after:auto;break-after:auto}}`+
-        `</style></head><body>`+pages.map(pg=>pg.outerHTML).join("\n")+"</body></html>";
+        `</style></head><body>`+pages.map(pg=>pg.outerHTML).join("\n")+"<style>
+/* contrast fix 20261224 */
+button:not(.on):not(.active):not([aria-selected=true]),.chip:not(.on),label,legend,.hint,.sub,.sec-sub,p,span,small{color:#1d1d1f!important}
+button.on,button.active,[aria-selected=true]{color:#ffd60a!important}
+input,select,textarea{color:#1d1d1f!important;background:#fff!important}
+input::placeholder{color:#555!important;opacity:1}
+</style></body></html>";
       downloadBlob(new Blob([html],{type:"text/html;charset=utf-8"}),base+".html");
       say(`已下载：${base}.html（共 ${pages.length} 页，浏览器打开即可打印）`,"ok");
       return;
