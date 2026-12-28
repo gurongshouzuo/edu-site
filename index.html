@@ -1219,7 +1219,7 @@ html body.glass.unified[data-site="shijuan"][data-site] > header:first-of-type n
  html body.glass.unified[data-site="word"][data-site] #cats button{min-height:37px!important;padding:5px 8px!important}
  html body.glass.unified[data-site="word"][data-site] #cats{gap:5px!important}
 }
-</style><link rel="manifest" href="./app.webmanifest"><link rel="apple-touch-icon" href="./icon192.png"><link rel="stylesheet" href="./ui.css"><script defer src="./app.js"></script></head>
+</style><link rel="manifest" href="./app.webmanifest"><link rel="apple-touch-icon" href="./icon192.png"><link rel="stylesheet" href="./ui.css"><script defer src="./app.js"></script><style id="dx-contrast-fix-1225">.btn.gold,.btn-gold{background:#0673d9!important;color:#fff!important}.chip:not(.on){color:#1d1d1f!important;background:#eef1f6!important}.chip.on{color:#fff!important;background:#0673d9!important}input::placeholder{color:#555!important;opacity:1}</style></head>
 <body data-site="edu" class="glass unified light">
 <header class="topbar">
   <div class="topbar-in">
@@ -2002,17 +2002,7 @@ async function exportTool(p,format,dpi,statusEl){
         `@page{size:${paper.w}mm ${paper.h}mm;margin:0}`+
         `body{background:#3a4a66;padding:18px 8px}.paper{position:relative;transform:none;overflow:hidden}`+
         `@media print{body{background:#fff;padding:0}.paper{box-shadow:none!important;margin:0!important;page-break-after:always;break-after:page}.paper:last-child{page-break-after:auto;break-after:auto}}`+
-        `</style></head><body>`+pages.map(pg=>pg.outerHTML).join("\n")+"<style>
-/* contrast fix 20261224 */
-button:not(.on):not(.active):not([aria-selected=true]),.chip:not(.on),label,legend,.hint,.sub,.sec-sub,p,span,small{color:#1d1d1f!important}
-button.on,button.active,[aria-selected=true]{color:#ffd60a!important}
-input,select,textarea{color:#1d1d1f!important;background:#fff!important}
-input::placeholder{color:#555!important;opacity:1}
-</style><style>
-/* contrast fix2 */
-.on,.on *, .active,.active *,[aria-selected=true],[aria-selected=true] *{color:#fff!important}
-canvas+*,.overlay,.overlay *{color:#fff!important}
-</style><script>(function(){function lum(c){var m=c.match(/\d+(\.\d+)?/g);if(!m)return 1;return (0.299*m[0]+0.587*m[1]+0.114*m[2])/255}function fix(){document.querySelectorAll('body *').forEach(function(e){if(!e.children.length&&e.textContent.trim()){var s=getComputedStyle(e),bg=s.backgroundColor;if(bg==='rgba(0, 0, 0, 0)'||bg==='transparent'){var p=e.parentElement;while(p&& (getComputedStyle(p).backgroundColor==='rgba(0, 0, 0, 0)'||getComputedStyle(p).backgroundColor==='transparent'))p=p.parentElement;bg=p?getComputedStyle(p).backgroundColor:'rgb(255,255,255)'}var bl=lum(bg),tl=lum(s.color);if(bl<0.35&&tl<0.5)e.style.setProperty('color','#fff','important');else if(bl>0.65&&tl>0.6)e.style.setProperty('color','#1d1d1f','important')}})}setInterval(fix,800);fix()})()</script></body></html>";
+        `</style></head><body>`+pages.map(pg=>pg.outerHTML).join("\n")+"</body></html>";
       downloadBlob(new Blob([html],{type:"text/html;charset=utf-8"}),base+".html");
       say(`已下载：${base}.html（共 ${pages.length} 页，浏览器打开即可打印）`,"ok");
       return;
